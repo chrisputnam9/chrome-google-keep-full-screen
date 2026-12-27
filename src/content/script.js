@@ -5,83 +5,196 @@ const main = {
 	SELECTOR_NOTE_CONTAINER: ".IZ65Hb-n0tgWb",
 	SELECTOR_OPEN_NOTE_CONTAINER: "", // dynamic
 	SELECTOR_OPEN_NOTE: "", // dynamic
-	SELECTOR_OPEN_NOTE_TOOLBAR: "", // dynamic
+	SELECTOR_OPEN_NOTE_TOOLBAR: ".IZ65Hb-yePe5c",
+	SELECTOR_NOTE_TITLE: ".IZ65Hb-r4nke-haAclf .r4nke-YPqjbf",
+	SELECTOR_NOTE_CONTENT: ".IZ65Hb-s2gQvd",
+	SELECTOR_NOTE_BODY_WRAPPER: ".IZ65Hb-qJTHM-haAclf",
 	SELECTOR_NOTE_MENU: ".VIpgJd-xl07Ob.VIpgJd-xl07Ob-BvBYQ",
 
 	fullscreen: true, // Default - full screen enabled
+	noteTabTitle: true, // Default - show open note title in browser tab
+	originalTitle: "",
 	note: null,
+	openNoteEl: null,
 
 	elBody: null,
 	elContainer: null,
 
-	menuInterval: null,
-
 	observerMenu: null,
+	observerBody: null,
 	observerNewNotes: null,
 	observerNoteChanges: null,
+	observerNoteTitle: null,
+	pendingCheckRaf: null,
 
 	init: async function () {
 		main.SELECTOR_OPEN_NOTE_CONTAINER =
 			main.SELECTOR_NOTE_CONTAINER + ".IZ65Hb-QQhtn";
 		main.SELECTOR_OPEN_NOTE =
 			main.SELECTOR_OPEN_NOTE_CONTAINER + " .IZ65Hb-TBnied";
-		main.SELECTOR_OPEN_NOTE_TOOLBAR =
-			main.SELECTOR_OPEN_NOTE + " .IZ65Hb-yePe5c";
 
 		main.elBody = document.querySelector("body");
+		main.originalTitle = document.title || "Google Keep";
 
 		main.observerMenu = new MutationObserver(main.maybeInitMenu);
-		main.observerNoteChanges = new MutationObserver(main.checkForOpenNote);
-		main.observerNewNotes = new MutationObserver(main.initNoteObservers);
+		main.observerNoteChanges = new MutationObserver(main.scheduleNoteCheck);
+		main.observerNewNotes = new MutationObserver(main.scheduleNoteCheck);
+		main.observerBody = new MutationObserver(main.scheduleNoteCheck);
+		main.observerNoteTitle = new MutationObserver(main.updateTabTitle);
+
+		// Load stored settings & options before applying fullscreen to any open note
+		const storage = await promise_chrome_storage_sync_get([
+			"settings",
+			"options",
+		]);
+
+		if (
+			storage &&
+			"settings" in storage &&
+			storage.settings &&
+			"fullscreen" in storage.settings
+		) {
+			main.fullscreen = Boolean(storage.settings.fullscreen);
+		}
+
+		if (
+			storage &&
+			"options" in storage &&
+			storage.options &&
+			"note_tab_title" in storage.options
+		) {
+			main.noteTabTitle = Boolean(storage.options.note_tab_title);
+		}
+
+		// Optional URL param override (?fullscreen or ?fullscreen=0/false)
+		const urlOverride = main.getFullscreenUrlOverride();
+		if (urlOverride !== null) {
+			main.fullscreen = urlOverride;
+		}
 
 		main.checkForDarkMode();
+		main.initNoteObservers();
 		main.checkForOpenNote();
 		main.maybeInitMenu();
 
-		const storage = await promise_chrome_storage_sync_get(["settings"]);
-
-		if ("settings" in storage && "fullscreen" in storage.settings) {
-			this.fullscreen = storage.settings.fullscreen;
-		}
-
-		// Observe body for menus
+		// Observe body for menus and dynamically mounted note dialogs (e.g. direct #LIST/#NOTE links)
 		main.initMenuObservers();
-
-		// Observe existing notes on load for open/close
-		main.initNoteObservers();
-
-		// Observe note group container for added/removed children
-		const elCreatedNotesGroupContainer = document.querySelector(
-			this.SELECTOR_CREATED_NOTES_GROUP_CONTAINER
-		);
-
-		// Listen for list of notes to change - add/remove or page switch
-		main.observerNewNotes.observe(elCreatedNotesGroupContainer, {
+		main.observerBody.observe(main.elBody, {
 			childList: true,
+			subtree: true,
 		});
 
-		// Listen for popstate - triggered by forward and back buttons, and manual hash entry
-		window.addEventListener("popstate", main.checkForOpenNote);
+		// Observe note group container for added/removed children if present
+		const elCreatedNotesGroupContainer = document.querySelector(
+			main.SELECTOR_CREATED_NOTES_GROUP_CONTAINER
+		);
+		if (elCreatedNotesGroupContainer) {
+			main.observerNewNotes.observe(elCreatedNotesGroupContainer, {
+				childList: true,
+			});
+		}
+
+		// Listen for navigation changes (forward/back, direct hash links)
+		window.addEventListener("popstate", main.scheduleNoteCheck);
+		window.addEventListener("hashchange", main.scheduleNoteCheck);
 
 		// Listen for child change in head (eg. script swap for normal/dark mode)
-		// - check whether to toggle dark mode class, based on body style
 		const elHead = document.querySelector("head");
-		new MutationObserver(main.checkForDarkMode).observe(elHead, {
-			childList: true,
+		if (elHead) {
+			new MutationObserver(main.checkForDarkMode).observe(elHead, {
+				childList: true,
+			});
+		}
+
+		// Listen for storage updates (toolbar popup toggle, options changes, other tabs)
+		chrome.storage.onChanged.addListener(function (changes, area) {
+			if (area !== "sync") {
+				return;
+			}
+			if (
+				"settings" in changes &&
+				changes.settings.newValue &&
+				"fullscreen" in changes.settings.newValue
+			) {
+				const nextFullscreen = Boolean(
+					changes.settings.newValue.fullscreen
+				);
+				if (nextFullscreen !== main.fullscreen) {
+					main.fullscreen = nextFullscreen;
+					main.elBody.classList.toggle(
+						"gkfs-fullscreen",
+						main.fullscreen
+					);
+					document
+						.querySelectorAll(".gkfs-toggle")
+						.forEach((elBtn) => {
+							elBtn.classList.toggle("active", main.fullscreen);
+						});
+				}
+			}
+			if (
+				"options" in changes &&
+				changes.options.newValue &&
+				"note_tab_title" in changes.options.newValue
+			) {
+				main.noteTabTitle = Boolean(
+					changes.options.newValue.note_tab_title
+				);
+				main.updateTabTitle();
+			}
 		});
 
 		// Listen for messages
 		chrome.runtime.onMessage.addListener(function (request) {
 			// Handle keyboard shortcuts
 			if (
+				request &&
 				"command" in request &&
 				request.command === "toggle-fullscreen"
 			) {
 				main.set({ fullscreen: !main.fullscreen });
 				if (main.note) {
-					main.note.toggle_fullscreen();
+					main.note.toggle_fullscreen(main.fullscreen);
+				} else {
+					main.elBody.classList.toggle(
+						"gkfs-fullscreen",
+						main.fullscreen
+					);
 				}
 			}
+		});
+	},
+
+	/** Parse optional ?fullscreen URL parameter (issue #16) **/
+	getFullscreenUrlOverride: function () {
+		try {
+			const params = new URLSearchParams(window.location.search);
+			if (!params.has("fullscreen")) {
+				return null;
+			}
+			const val = (params.get("fullscreen") || "").trim().toLowerCase();
+			if (val === "0" || val === "false" || val === "off" || val === "no") {
+				return false;
+			}
+			return true;
+		} catch (e) {
+			return null;
+		}
+	},
+
+	/** Debounce DOM mutation checks into a single animation frame **/
+	scheduleNoteCheck: function () {
+		if (main.pendingCheckRaf) {
+			return;
+		}
+		const schedule =
+			typeof window.requestAnimationFrame === "function"
+				? window.requestAnimationFrame.bind(window)
+				: (fn) => window.setTimeout(fn, 16);
+		main.pendingCheckRaf = schedule(function () {
+			main.pendingCheckRaf = null;
+			main.initNoteObservers();
+			main.checkForOpenNote();
 		});
 	},
 
@@ -118,7 +231,6 @@ const main = {
 			elNoteContainers.forEach((elNoteContainer) => {
 				if (!elNoteContainer.classList.contains("gkfs-observed")) {
 					// Only listen for this specific element's attributes to change
-					//  - when they do, check for an open note via same old logic
 					main.observerNoteChanges.observe(elNoteContainer, {
 						attributes: true,
 					});
@@ -130,8 +242,11 @@ const main = {
 	},
 
 	checkForDarkMode: function () {
-		const elBody = document.querySelector("body"),
-			bodyStyles = getComputedStyle(elBody),
+		const elBody = document.querySelector("body");
+		if (!elBody) {
+			return;
+		}
+		const bodyStyles = getComputedStyle(elBody),
 			backgroundColor = bodyStyles["background-color"],
 			darkMode = backgroundColor !== "rgb(255, 255, 255)";
 
@@ -154,7 +269,10 @@ const main = {
 			);
 
 			// Initialize container if needed
-			if (!main.elContainer.classList.contains("gkfs-initialized")) {
+			if (
+				main.elContainer &&
+				!main.elContainer.classList.contains("gkfs-initialized")
+			) {
 				main.elContainer.classList.add("gkfs-initialized");
 
 				if (main.fullscreen) {
@@ -162,14 +280,84 @@ const main = {
 				}
 			}
 
-			if (elNote.hasOwnProperty("gkfs") && elNote.gkfs) {
+			if (elNote.hasOwnProperty("gkfs") && elNote.gkfs && elNote.gkfs !== 1) {
 				main.note = elNote.gkfs;
+				main.note.ensure_toggle_button();
 				main.note.toggle_fullscreen(main.fullscreen);
-			} else {
-				main.note = new Note(elNote, main.elContainer);
+			} else if (!elNote.gkfs) {
+				const noteInst = new Note(elNote, main.elContainer);
+				if (noteInst.ready) {
+					main.note = noteInst;
+				}
 			}
+
+			if (main.openNoteEl !== elNote) {
+				main.openNoteEl = elNote;
+				main.observeOpenNoteTitle(elNote);
+			}
+			main.updateTabTitle();
 		} else {
 			main.elBody.classList.remove("gkfs-has-open-note");
+			if (main.openNoteEl) {
+				main.openNoteEl = null;
+				if (main.observerNoteTitle) {
+					main.observerNoteTitle.disconnect();
+				}
+				main.updateTabTitle();
+			}
+		}
+	},
+
+	getOpenNoteTitleElement: function (elNote) {
+		if (!elNote) {
+			return null;
+		}
+		return (
+			elNote.querySelector(main.SELECTOR_NOTE_TITLE) ||
+			elNote.querySelector('.IZ65Hb-r4nke-haAclf [contenteditable="true"]') ||
+			elNote.querySelector('[aria-label="Title"]')
+		);
+	},
+
+	observeOpenNoteTitle: function (elNote) {
+		if (!main.observerNoteTitle) {
+			return;
+		}
+		main.observerNoteTitle.disconnect();
+		const elTitle = main.getOpenNoteTitleElement(elNote);
+		if (elTitle) {
+			main.observerNoteTitle.observe(elTitle, {
+				characterData: true,
+				childList: true,
+				subtree: true,
+			});
+			if (!elTitle.dataset.gkfsTitleBound) {
+				elTitle.dataset.gkfsTitleBound = "1";
+				elTitle.addEventListener("input", main.updateTabTitle);
+			}
+		}
+	},
+
+	updateTabTitle: function () {
+		const baseTitle = main.originalTitle || "Google Keep";
+		if (!main.noteTabTitle || !main.openNoteEl) {
+			if (document.title !== baseTitle) {
+				document.title = baseTitle;
+			}
+			return;
+		}
+		const elTitle = main.getOpenNoteTitleElement(main.openNoteEl);
+		const raw = elTitle ? (elTitle.textContent || "").replace(/\s+/g, " ").trim() : "";
+		if (!raw) {
+			if (document.title !== baseTitle) {
+				document.title = baseTitle;
+			}
+			return;
+		}
+		const clipped = raw.length > 80 ? raw.slice(0, 77) + "..." : raw;
+		const nextTitle = `${clipped} - ${baseTitle}`;
+		if (document.title !== nextTitle) {
+			document.title = nextTitle;
 		}
 	},
 
@@ -234,43 +422,79 @@ const Note = function (el, elContainer) {
 	el.gkfs = 1;
 
 	const inst = this;
-	const elToolbar = el.querySelector(main.SELECTOR_OPEN_NOTE_TOOLBAR);
-	const elBtnMore = elToolbar.querySelector(
-		".Q0hgme-LgbsSe.Q0hgme-Bz112c-LgbsSe.xl07Ob.INgbqf-LgbsSe.VIpgJd-LgbsSe"
-	);
-
-	// Set up toggle button
-	const elBtnToggle = document.createElement("div");
-	elBtnToggle.setAttribute("role", "button");
-	elBtnToggle.setAttribute("aria-label", "Full-screen Toggle");
-	elBtnToggle.setAttribute("title", "Full-screen Toggle");
-	elBtnToggle.classList.add(
-		"gkfs-toggle",
-		"active",
-		"Q0hgme-LgbsSe",
-		"Q0hgme-Bz112c-LgbsSe",
-		"INgbqf-LgbsSe",
-		"VIpgJd-LgbsSe"
-	);
-
-	// Set up icon span
-	const elIconSpan = document.createElement("span");
-	elIconSpan.classList.add("gkfs-toggle-icon");
-
-	elBtnToggle.classList.toggle("active", main.fullscreen);
-
-	// Add toggle button right before the more button
-	elBtnMore.insertAdjacentElement("beforebegin", elBtnToggle);
-
-	// Add icon span inside the toggle button
-	elBtnToggle.insertAdjacentElement("beforeend", elIconSpan);
-
-	// Set up properties
+	inst.ready = false;
 	inst.el = el;
 	inst.elContainer = elContainer;
-	inst.elBtnToggle = elBtnToggle;
+	inst.elBtnToggle = null;
 
-	// Set up methods
+	inst.find_more_button = function (elToolbar) {
+		if (!elToolbar) {
+			return null;
+		}
+		const selectors = [
+			".Q0hgme-LgbsSe.Q0hgme-Bz112c-LgbsSe.xl07Ob.INgbqf-LgbsSe.VIpgJd-LgbsSe",
+			'.xl07Ob[role="button"]',
+			'[role="button"][aria-haspopup="true"]',
+			'[role="button"][aria-label="More"]',
+		];
+		for (const sel of selectors) {
+			const match = elToolbar.querySelector(sel);
+			if (match) {
+				return match;
+			}
+		}
+		return null;
+	};
+
+	inst.ensure_toggle_button = function () {
+		const elToolbar = inst.el.querySelector(main.SELECTOR_OPEN_NOTE_TOOLBAR);
+		if (!elToolbar) {
+			return false;
+		}
+
+		const existing = elToolbar.querySelector(".gkfs-toggle");
+		if (existing) {
+			inst.elBtnToggle = existing;
+			existing.classList.toggle("active", main.fullscreen);
+			return true;
+		}
+
+		// Set up toggle button
+		const elBtnToggle = document.createElement("div");
+		elBtnToggle.setAttribute("role", "button");
+		elBtnToggle.setAttribute("aria-label", "Full-screen Toggle");
+		elBtnToggle.setAttribute("title", "Full-screen Toggle");
+		elBtnToggle.classList.add(
+			"gkfs-toggle",
+			"Q0hgme-LgbsSe",
+			"Q0hgme-Bz112c-LgbsSe",
+			"INgbqf-LgbsSe",
+			"VIpgJd-LgbsSe"
+		);
+		elBtnToggle.classList.toggle("active", main.fullscreen);
+
+		const elIconSpan = document.createElement("span");
+		elIconSpan.classList.add("gkfs-toggle-icon");
+		elBtnToggle.insertAdjacentElement("beforeend", elIconSpan);
+
+		const elBtnMore = inst.find_more_button(elToolbar);
+		if (elBtnMore) {
+			elBtnMore.insertAdjacentElement("beforebegin", elBtnToggle);
+		} else {
+			// Fallback: insert into the first toolbar button group (or toolbar itself)
+			const firstGroup = elToolbar.firstElementChild;
+			if (firstGroup && firstGroup.querySelector('[role="button"]')) {
+				firstGroup.insertAdjacentElement("beforeend", elBtnToggle);
+			} else {
+				elToolbar.insertAdjacentElement("afterbegin", elBtnToggle);
+			}
+		}
+
+		elBtnToggle.addEventListener("click", inst.toggle_fullscreen);
+		inst.elBtnToggle = elBtnToggle;
+		return true;
+	};
+
 	inst.toggle_fullscreen = function (event_or_state) {
 		if (event_or_state === true || event_or_state === false) {
 			main.elBody.classList.toggle("gkfs-fullscreen", event_or_state);
@@ -281,30 +505,83 @@ const Note = function (el, elContainer) {
 		const active = main.elBody.classList.contains("gkfs-fullscreen");
 		const elBtns = document.querySelectorAll(".gkfs-toggle");
 
-		main.set({ fullscreen: active });
+		if (active !== main.fullscreen) {
+			main.set({ fullscreen: active });
+		}
 
 		elBtns.forEach((elBtn) => {
 			elBtn.classList.toggle("active", active);
 		});
 	};
 
+	// Clicking empty space below note text focuses the editable note body (issue #50)
+	inst.bind_full_height_click = function () {
+		const elContent = inst.el.querySelector(main.SELECTOR_NOTE_CONTENT);
+		if (!elContent || elContent.dataset.gkfsClickBound) {
+			return;
+		}
+		elContent.dataset.gkfsClickBound = "1";
+		elContent.addEventListener("click", function (event) {
+			if (!main.elBody.classList.contains("gkfs-fullscreen")) {
+				return;
+			}
+			const elBodyWrapper = inst.el.querySelector(
+				main.SELECTOR_NOTE_BODY_WRAPPER
+			);
+			if (event.target !== elContent && event.target !== elBodyWrapper) {
+				return;
+			}
+			const elEditor =
+				(elBodyWrapper &&
+					elBodyWrapper.querySelector(
+						'[role="textbox"][contenteditable="true"]'
+					)) ||
+				(elBodyWrapper &&
+					elBodyWrapper.querySelector('[contenteditable="true"]'));
+			if (!elEditor) {
+				return;
+			}
+			elEditor.focus();
+			try {
+				const range = document.createRange();
+				range.selectNodeContents(elEditor);
+				range.collapse(false);
+				const sel = window.getSelection();
+				if (sel) {
+					sel.removeAllRanges();
+					sel.addRange(range);
+				}
+			} catch (e) {
+				// Fallback to simple focus
+			}
+		});
+	};
+
 	inst.update_buttons = function () {};
 
-	// Event listener, now that it's defined
-	elBtnToggle.addEventListener("click", inst.toggle_fullscreen);
+	if (!inst.ensure_toggle_button()) {
+		// Toolbar not mounted yet; allow retry on next DOM mutation
+		el.gkfs = null;
+		return;
+	}
+
+	inst.bind_full_height_click();
+	inst.toggle_fullscreen(main.fullscreen);
 
 	// Fully initialized, set instance on element data
+	inst.ready = true;
 	inst.el.gkfs = inst;
 };
 
 /** Promisified Chrome API methods **/
 function promise_chrome_storage_sync_set(data) {
-	return new Promise((resolve, reject) => {
+	return new Promise((resolve) => {
 		try {
 			chrome.storage.sync.set(data, resolve);
 		} catch (error) {
 			// No need to worry, this happens from time to time when refreshing, etc.
 			console.log("error: ", error);
+			resolve();
 		}
 	});
 }

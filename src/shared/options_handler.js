@@ -4,6 +4,7 @@ const optionsHandler = {
 	root: null,
 	body: null,
 	form: null,
+	inputsInitialized: false,
 
 	// Initialize the options handler
 	init: function () {
@@ -20,12 +21,12 @@ const optionsHandler = {
 				return;
 			}
 
-			if ("options" in changes) {
+			if ("options" in changes && changes.options.newValue) {
 				const options = changes.options.newValue;
 				self.updateOptionsOnPage(options);
 			}
 
-			if ("app_selections" in changes) {
+			if ("app_selections" in changes && changes.app_selections.newValue) {
 				const app_selections = changes.app_selections.newValue;
 				self.updateOptionsOnPage(app_selections);
 			}
@@ -33,19 +34,17 @@ const optionsHandler = {
 
 		/* On load, get initial options */
 		chrome.storage.sync.get("options", function (data) {
-			if (!("options" in data)) {
-				return;
+			if (data && "options" in data && data.options) {
+				self.updateOptionsOnPage(data.options);
 			}
 
-			self.updateOptionsOnPage(data.options);
-
-			// Initialize inputs *after* loading option data
+			// Always initialize inputs & close controls, even on first run
 			self.initInputs();
 		});
 
-		/* On load, get initial options */
+		/* On load, get initial app selections */
 		chrome.storage.sync.get("app_selections", function (data) {
-			if (!("app_selections" in data)) {
+			if (!data || !("app_selections" in data) || !data.app_selections) {
 				return;
 			}
 
@@ -64,12 +63,16 @@ const optionsHandler = {
 				event.preventDefault();
 				const options = {};
 				this.querySelectorAll("input[name]").forEach((input) => {
-					options[input.name] = parseInt(input.value);
+					if (input.type === "checkbox") {
+						options[input.name] = Boolean(input.checked);
+					} else {
+						options[input.name] = parseInt(input.value, 10);
+					}
 				});
 				self.changeOptions(options);
-				self.initInputs();
+				self.snapshotInitialValues();
 			});
-			self.form.addEventListener("reset", function (event) {
+			self.form.addEventListener("reset", function () {
 				window.setTimeout(function () {
 					self.form.querySelector("input[type=submit]").click();
 				}, 1);
@@ -78,7 +81,23 @@ const optionsHandler = {
 	},
 
 	/**
-	 * Initialize inputs in options form
+	 * Snapshot current input values so unsaved-change warnings track from last save
+	 */
+	snapshotInitialValues: function () {
+		const self = optionsHandler;
+		if (!self.form) {
+			return;
+		}
+		const inputs = self.form.querySelectorAll("input[name]");
+		inputs.forEach((input) => {
+			input.dataset.gkfsInitial =
+				input.type === "checkbox" ? String(input.checked) : input.value;
+			input.classList.remove("gkfs-options-unsaved-changes");
+		});
+	},
+
+	/**
+	 * Initialize inputs in options form (binds listeners once)
 	 */
 	initInputs: function () {
 		const self = optionsHandler;
@@ -87,17 +106,25 @@ const optionsHandler = {
 			return;
 		}
 
-		// Watch when option inputs change from initial values
+		self.snapshotInitialValues();
+
+		if (self.inputsInitialized) {
+			return;
+		}
+		self.inputsInitialized = true;
+
 		const inputs = self.form.querySelectorAll("input[name]");
-		const initial_values = {};
 		inputs.forEach((input) => {
-			initial_values[input.name] = input.value;
-			input.classList.remove("gkfs-options-unsaved-changes");
-			input.addEventListener("input", function (event) {
+			const evt = input.type === "checkbox" ? "change" : "input";
+			input.addEventListener(evt, function (event) {
 				const changed_input = event.target;
+				const currentVal =
+					changed_input.type === "checkbox"
+						? String(changed_input.checked)
+						: changed_input.value;
 				changed_input.classList.toggle(
 					"gkfs-options-unsaved-changes",
-					initial_values[changed_input.name] !== changed_input.value
+					changed_input.dataset.gkfsInitial !== currentVal
 				);
 			});
 		});
@@ -106,9 +133,8 @@ const optionsHandler = {
 		window.addEventListener("beforeunload", function (event) {
 			if (self.form.querySelector(".gkfs-options-unsaved-changes")) {
 				event.preventDefault();
-				return;
+				event.returnValue = "";
 			}
-			event.returnValue = "";
 		});
 
 		// Close Button and Clicking Backdrop both attempt to close window
@@ -118,7 +144,6 @@ const optionsHandler = {
 			)
 			.forEach((el) => {
 				el.addEventListener("click", function () {
-					console.log("Clicked:", el);
 					window.close();
 				});
 			});
@@ -144,12 +169,10 @@ const optionsHandler = {
 		for (const option_name in options) {
 			const option_value = options[option_name];
 
-			// console.log('Updating option:', option_name, option_value);
-
 			// Toggle dark mode
 			if (option_name === "dark_mode") {
-				self.body.classList.toggle("gkfs-dark-mode", option_value);
-				return;
+				self.body.classList.toggle("gkfs-dark-mode", Boolean(option_value));
+				continue;
 			}
 
 			// Toggle custom size based on note_size
@@ -160,9 +183,11 @@ const optionsHandler = {
 				);
 			}
 
-			// Set the CSS variable
-			const variable = `--setting_${option_name}`;
-			self.root.style.setProperty(variable, option_value);
+			// Set the CSS variable for numeric/style options
+			if (typeof option_value !== "boolean") {
+				const variable = `--setting_${option_name}`;
+				self.root.style.setProperty(variable, option_value);
+			}
 
 			// Set the input value
 			if (self.form) {
@@ -170,7 +195,11 @@ const optionsHandler = {
 					`input[name="${option_name}"]`
 				);
 				if (input) {
-					input.value = option_value;
+					if (input.type === "checkbox") {
+						input.checked = Boolean(option_value);
+					} else {
+						input.value = option_value;
+					}
 				}
 			}
 		}
@@ -182,11 +211,11 @@ const optionsHandler = {
 	changeOptions: function (newOptions) {
 		chrome.storage.sync.get("options", function (data) {
 			let oldOptions = {};
-			if ("options" in data) {
+			if (data && "options" in data && data.options) {
 				oldOptions = data.options;
 			}
 
-			const mergedOptions = Object.assign(oldOptions, newOptions);
+			const mergedOptions = Object.assign({}, oldOptions, newOptions);
 
 			// Remove old padding option if it exists
 			if ("note_padding" in mergedOptions) {

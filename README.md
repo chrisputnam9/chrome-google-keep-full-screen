@@ -2,7 +2,7 @@
 
 [![Google Keep Full Screen Demo Screen Recording](https://raw.githubusercontent.com/chrisputnam9/chrome-google-keep-full-screen/master/publish/images/demo_thumbnail_with_button.png)](https://www.youtube.com/watch?v=xyapRE7d3lw)
 
-## Latest Version: 1.4.1
+## Latest Version: 1.5.0
 
 - Allows Google Keep editing to use the full browser window.
 - Allows toggling full screen on and off by clicking on an icon added on the notes.
@@ -11,7 +11,11 @@
 - Works with non-English language settings
 - Options page to customize behavior (width, padding, background)
 - Customizable keyboard shortcut (Ctrl+Shift+F or Cmd+Shift+F by default) to toggle full screen on and off
-- 🆕 Options allow fading out extra note items (menu, labels, etc) for even more distraction-free work and focus on the note content
+- 🆕 Toolbar icon popup to toggle full-screen editing, jump to `keep.google.com`, and open Options / Help
+- 🆕 Option to show the open note's title in the browser tab title
+- 🆕 Restored note "Edited ..." timestamp visibility and full-height clickable text area in full-screen mode
+- 🆕 Improved reliability for direct note links (`#LIST/...`, `#NOTE/...`) and `?fullscreen` URL parameter support
+- Options allow fading out extra note items (menu, labels, etc) for even more distraction-free work and focus on the note content
 - 🆕 Options allow customizing horizontal and vertical padding separately
 - 🆕 Improved padding styling that works with labels, previews, etc.
 - 🆕 Icons to help identify options
@@ -20,7 +24,7 @@
 
 1.  **Use this extension at your own risk.** It shouldn't cause problems, but I can't make any guarantees. It's wise to keep critical notes [backed up](https://support.google.com/keep/answer/10017039?hl=en).
 2.  **This extension only works with the website version** of Google Keep (ie. https://keep.google.com) - it won't work with the "app" version (the one you might install and launch from your app menu -ie. for offline use).
-3.  At this time, clicking the extension icon itself does not toggle anything - click the full-screen icon added to the note itself (or use the keyboard shortcut) to toggle full-screen on and off.
+3.  Click the extension's toolbar icon to open a quick popup where you can toggle full-screen editing, jump to `keep.google.com`, or open Options and Help.
 
 ## Help
 

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Google Keep - Full Screen Edit</title>
+		<link rel="stylesheet" href="/src/popup/style.css" />
+	</head>
+	<body>
+		<div class="popup">
+			<header class="popup-header">
+				<img
+					src="/images/icon48.png"
+					alt=""
+					class="popup-icon"
+					width="28"
+					height="28"
+				/>
+				<div class="popup-title-group">
+					<h1>Full Screen Edit for Google Keep</h1>
+					<p class="popup-subtitle">
+						Unofficial add-on for <strong>keep.google.com</strong>
+					</p>
+				</div>
+			</header>
+
+			<section class="popup-section toggle-card">
+				<label class="toggle-row" for="toggle-fullscreen">
+					<span class="toggle-text">
+						<span class="toggle-label">Full-screen note editing</span>
+						<span class="toggle-status" id="toggle-status">On</span>
+					</span>
+					<input
+						type="checkbox"
+						id="toggle-fullscreen"
+						checked
+					/>
+					<span class="toggle-switch" aria-hidden="true"></span>
+				</label>
+				<p class="hint">
+					Open any note at <strong>keep.google.com</strong> to edit
+					full-screen. Toggle anytime using the expand icon on a note
+					or <kbd id="shortcut-hint">Ctrl+Shift+F</kbd>.
+				</p>
+			</section>
+
+			<section class="popup-section">
+				<a
+					class="btn-primary"
+					href="https://keep.google.com/"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Open Google Keep
+				</a>
+				<p class="note-web-only">
+					Works on the Google Keep website (not the standalone offline
+					app).
+				</p>
+			</section>
+
+			<footer class="popup-footer">
+				<button type="button" id="btn-options" class="footer-link">
+					Options
+				</button>
+				<span class="footer-sep" aria-hidden="true">&middot;</span>
+				<a
+					href="https://github.com/chrisputnam9/chrome-google-keep-full-screen/blob/master/README.md"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="footer-link"
+				>
+					Help &amp; Info
+				</a>
+				<span class="footer-sep" aria-hidden="true">&middot;</span>
+				<a
+					href="https://github.com/chrisputnam9/chrome-google-keep-full-screen/issues"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="footer-link"
+				>
+					Issues
+				</a>
+			</footer>
+		</div>
+		<script src="/src/popup/popup.js"></script>
+	</body>
+</html>

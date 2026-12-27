@@ -1,0 +1,88 @@
+/* global chrome */
+
+const popup = {
+	elToggle: null,
+	elStatus: null,
+	elShortcut: null,
+
+	init: function () {
+		popup.elToggle = document.getElementById("toggle-fullscreen");
+		popup.elStatus = document.getElementById("toggle-status");
+		popup.elShortcut = document.getElementById("shortcut-hint");
+
+		if (navigator.platform && /Mac/i.test(navigator.platform)) {
+			popup.elShortcut.textContent = "Cmd+Shift+F";
+		}
+
+		// Load current fullscreen state (default true, matching content script)
+		chrome.storage.sync.get(["settings", "app_selections"], function (data) {
+			const fullscreen =
+				data &&
+				data.settings &&
+				"fullscreen" in data.settings
+					? Boolean(data.settings.fullscreen)
+					: true;
+			popup.renderToggle(fullscreen);
+
+			if (
+				data &&
+				data.app_selections &&
+				"dark_mode" in data.app_selections
+			) {
+				popup.applyTheme(Boolean(data.app_selections.dark_mode));
+			}
+		});
+
+		// Keep popup synced if changed from a Keep tab or another window
+		chrome.storage.onChanged.addListener(function (changes, area) {
+			if (area !== "sync") {
+				return;
+			}
+			if (
+				"settings" in changes &&
+				changes.settings.newValue &&
+				"fullscreen" in changes.settings.newValue
+			) {
+				popup.renderToggle(Boolean(changes.settings.newValue.fullscreen));
+			}
+			if (
+				"app_selections" in changes &&
+				changes.app_selections.newValue &&
+				"dark_mode" in changes.app_selections.newValue
+			) {
+				popup.applyTheme(Boolean(changes.app_selections.newValue.dark_mode));
+			}
+		});
+
+		// Toggle fullscreen setting
+		popup.elToggle.addEventListener("change", function () {
+			const enabled = popup.elToggle.checked;
+			popup.renderToggle(enabled);
+			chrome.storage.sync.set({
+				settings: { fullscreen: enabled },
+			});
+		});
+
+		// Open options page
+		const elOptions = document.getElementById("btn-options");
+		if (elOptions) {
+			elOptions.addEventListener("click", function () {
+				chrome.runtime.openOptionsPage();
+			});
+		}
+	},
+
+	renderToggle: function (enabled) {
+		popup.elToggle.checked = enabled;
+		popup.elStatus.textContent = enabled ? "On" : "Off";
+	},
+
+	applyTheme: function (darkMode) {
+		document.body.classList.toggle("gkfs-dark-mode", darkMode);
+		document.body.classList.toggle("gkfs-light-mode", !darkMode);
+	},
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+	popup.init();
+});

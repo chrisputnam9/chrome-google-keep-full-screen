@@ -53,20 +53,47 @@
 	box-sizing: border-box !important;
 	height: 100% !important;
 	max-height: calc(100% - 40px) !important;
-}
-
-/* Note Content Continaer */
-.gkfs-fullscreen .IZ65Hb-n0tgWb.IZ65Hb-QQhtn .IZ65Hb-TBnied .IZ65Hb-s2gQvd {
+	display: flex;
+	flex-direction: column;
 	padding: calc(var(--setting_note_padding_vertical) * 1%)
 		calc(var(--setting_note_padding_horizontal) * 1%);
 }
 
-/* Tooltip - Edited/Created Note */
+/* Make the text editing area fill available height (issue #50) */
+.gkfs-fullscreen
+	.IZ65Hb-n0tgWb.IZ65Hb-QQhtn
+	.IZ65Hb-TBnied
+	.IZ65Hb-s2gQvd
+	.IZ65Hb-qJTHM-haAclf {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	cursor: text;
+}
+
+.gkfs-fullscreen
+	.IZ65Hb-n0tgWb.IZ65Hb-QQhtn
+	.IZ65Hb-TBnied
+	.IZ65Hb-s2gQvd
+	.IZ65Hb-qJTHM-haAclf
+	> [role="textbox"][contenteditable="true"] {
+	flex: 1 1 auto;
+}
+
+/* Edited/Created Timestamp - keep visible above toolbar (issue #49) */
 .gkfs-fullscreen
 	.IZ65Hb-n0tgWb.IZ65Hb-QQhtn
 	.IZ65Hb-TBnied
 	.IZ65Hb-jfdpUb-fmcmS {
-	display: none;
+	margin-top: auto;
+	opacity: calc(var(--setting_note_menu_opacity) / 100);
+}
+
+.gkfs-fullscreen
+	.IZ65Hb-n0tgWb.IZ65Hb-QQhtn
+	.IZ65Hb-TBnied
+	.IZ65Hb-jfdpUb-fmcmS:hover {
+	opacity: 1;
 }
 
 /* Toolbar */
