@@ -1,4 +1,4 @@
-# Google Keep - Full Screen - Browser Extension
+# Full Screen Editing for Google Keep Notes - Browser Extension
 
 [![Google Keep Full Screen Demo Screen Recording](https://raw.githubusercontent.com/chrisputnam9/chrome-google-keep-full-screen/master/publish/images/demo_thumbnail_with_button.png)](https://www.youtube.com/watch?v=xyapRE7d3lw)
 
@@ -13,6 +13,9 @@
 - Customizable keyboard shortcut (Ctrl+Shift+F or Cmd+Shift+F by default) to toggle full screen on and off
 - 🆕 Toolbar icon popup to toggle full-screen editing, jump to `keep.google.com`, and open Options / Help
 - 🆕 Option to show the open note's title in the browser tab title
+- 🆕 Optional custom background image (HTTPS URL or local upload) behind the note in Options
+- 🆕 Localized UI & metadata (`_locales` i18n: English, Spanish, French, German, Portuguese, Russian, Japanese, Simplified Chinese)
+- 🆕 Material-style tooltip matching Google Keep's native toolbar buttons
 - 🆕 Restored note "Edited ..." timestamp visibility and full-height clickable text area in full-screen mode
 - 🆕 Improved reliability for direct note links (`#LIST/...`, `#NOTE/...`) and `?fullscreen` URL parameter support
 - Options allow fading out extra note items (menu, labels, etc) for even more distraction-free work and focus on the note content

@@ -1,0 +1,101 @@
+{
+	"extName": {
+		"message": "Full Screen Editing for Google Keep Notes"
+	},
+	"extShortName": {
+		"message": "FSE for Keep"
+	},
+	"extDescription": {
+		"message": "Makes note editing in Google Keep take up the full browser window"
+	},
+	"cmdToggleFullscreen": {
+		"message": "Toggle full screen editing"
+	},
+	"toggleTooltip": {
+		"message": "Full-screen Toggle"
+	},
+	"menuInfoHelp": {
+		"message": "Fullscreen Info & Help"
+	},
+	"menuOptions": {
+		"message": "Fullscreen Options"
+	},
+	"popupSubtitle": {
+		"message": "Unofficial add-on for keep.google.com"
+	},
+	"popupToggleLabel": {
+		"message": "Full-screen note editing"
+	},
+	"statusOn": {
+		"message": "On"
+	},
+	"statusOff": {
+		"message": "Off"
+	},
+	"popupHintBefore": {
+		"message": "Open any note at keep.google.com to edit full-screen. Toggle anytime with the expand icon on a note or"
+	},
+	"popupOpenKeep": {
+		"message": "Open Google Keep"
+	},
+	"popupWebOnly": {
+		"message": "Works on the Google Keep website (not the standalone offline app)."
+	},
+	"linkOptions": {
+		"message": "Options"
+	},
+	"linkHelpInfo": {
+		"message": "Help & Info"
+	},
+	"linkIssues": {
+		"message": "Issues"
+	},
+	"optionsTitle": {
+		"message": "Full Screen Editing for Google Keep - Options"
+	},
+	"optSize": {
+		"message": "Size"
+	},
+	"optPaddingH": {
+		"message": "Horizontal Padding"
+	},
+	"optPaddingV": {
+		"message": "Vertical Padding"
+	},
+	"optBackdropOpacity": {
+		"message": "Hide Background"
+	},
+	"optMenuOpacity": {
+		"message": "Note Buttons Visibility"
+	},
+	"optTabTitle": {
+		"message": "Show open note title in browser tab"
+	},
+	"optCustomBg": {
+		"message": "Custom Background Image (optional)"
+	},
+	"optCustomBgPlaceholder": {
+		"message": "https://example.com/wallpaper.jpg"
+	},
+	"optCustomBgUpload": {
+		"message": "Upload Image"
+	},
+	"optCustomBgClear": {
+		"message": "Clear"
+	},
+	"optCustomBgHint": {
+		"message": "Shown behind the note when Size is below 100%. Paste an HTTPS image URL or upload a local image."
+	},
+	"btnSavePreview": {
+		"message": "Save & Preview"
+	},
+	"btnResetDefaults": {
+		"message": "Reset to Defaults"
+	},
+	"btnClose": {
+		"message": "Close"
+	},
+	"linkExtInfoHelp": {
+		"message": "Extension Info & Help"
+	}
+}

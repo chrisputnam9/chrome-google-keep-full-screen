@@ -375,16 +375,24 @@ const main = {
 			}
 
 			// Add the help menu item link
+			const helpLabel =
+				typeof gkfsMsg === "function"
+					? gkfsMsg("menuInfoHelp", "Fullscreen Info & Help")
+					: "Fullscreen Info & Help";
+			const optsLabel =
+				typeof gkfsMsg === "function"
+					? gkfsMsg("menuOptions", "Fullscreen Options")
+					: "Fullscreen Options";
 			main.addMenuItem(
 				elMenu,
-				"Fullscreen Info & Help",
+				helpLabel,
 				"https://github.com/chrisputnam9/chrome-google-keep-full-screen/blob/master/README.md"
 			);
 
 			// Add the options menu item with click event
 			const elMenuItemOptions = main.addMenuItem(
 				elMenu,
-				"Fullscreen Options",
+				optsLabel,
 				"#"
 			);
 			elMenuItemOptions.addEventListener("click", function (event) {
@@ -459,11 +467,15 @@ const Note = function (el, elContainer) {
 			return true;
 		}
 
-		// Set up toggle button
+		// Set up toggle button with native-style tooltip (issue #18) and i18n (#29)
+		const toggleLabel =
+			typeof gkfsMsg === "function"
+				? gkfsMsg("toggleTooltip", "Full-screen Toggle")
+				: "Full-screen Toggle";
 		const elBtnToggle = document.createElement("div");
 		elBtnToggle.setAttribute("role", "button");
-		elBtnToggle.setAttribute("aria-label", "Full-screen Toggle");
-		elBtnToggle.setAttribute("title", "Full-screen Toggle");
+		elBtnToggle.setAttribute("aria-label", toggleLabel);
+		elBtnToggle.setAttribute("data-tooltip", toggleLabel);
 		elBtnToggle.classList.add(
 			"gkfs-toggle",
 			"Q0hgme-LgbsSe",

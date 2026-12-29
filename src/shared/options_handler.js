@@ -5,6 +5,8 @@ const optionsHandler = {
 	body: null,
 	form: null,
 	inputsInitialized: false,
+	customBgUrl: "",
+	customBgData: "",
 
 	// Initialize the options handler
 	init: function () {
@@ -15,20 +17,21 @@ const optionsHandler = {
 
 		self.initForm();
 
-		/* Listen for changes to options */
+		/* Listen for changes to options (sync & local for uploaded backdrop image) */
 		chrome.storage.onChanged.addListener(function (changes, area) {
-			if (area !== "sync") {
-				return;
+			if (area === "sync") {
+				if ("options" in changes && changes.options.newValue) {
+					self.updateOptionsOnPage(changes.options.newValue);
+				}
+
+				if ("app_selections" in changes && changes.app_selections.newValue) {
+					self.updateOptionsOnPage(changes.app_selections.newValue);
+				}
 			}
 
-			if ("options" in changes && changes.options.newValue) {
-				const options = changes.options.newValue;
-				self.updateOptionsOnPage(options);
-			}
-
-			if ("app_selections" in changes && changes.app_selections.newValue) {
-				const app_selections = changes.app_selections.newValue;
-				self.updateOptionsOnPage(app_selections);
+			if (area === "local" && "custom_bg_data" in changes) {
+				self.customBgData = changes.custom_bg_data.newValue || "";
+				self.applyCustomBackground();
 			}
 		});
 
@@ -50,6 +53,89 @@ const optionsHandler = {
 
 			self.updateOptionsOnPage(data.app_selections);
 		});
+
+		/* On load, get optional locally uploaded background image */
+		if (chrome.storage.local) {
+			chrome.storage.local.get("custom_bg_data", function (data) {
+				if (data && data.custom_bg_data) {
+					self.customBgData = data.custom_bg_data;
+					self.applyCustomBackground();
+				}
+			});
+		}
+	},
+
+	/**
+	 * Validate a custom backdrop image value (strict HTTPS URL or data:image base64)
+	 */
+	sanitizeBgSource: function (raw) {
+		if (!raw || typeof raw !== "string") {
+			return "";
+		}
+		const trimmed = raw.trim();
+		if (/^https:\/\/[^\s"'()<>\\]+$/i.test(trimmed)) {
+			return trimmed;
+		}
+		if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+			return trimmed;
+		}
+		return "";
+	},
+
+	/**
+	 * Apply custom backdrop image CSS variable if configured (issue #48)
+	 */
+	applyCustomBackground: function () {
+		const self = optionsHandler;
+		if (!self.root || !self.body) {
+			return;
+		}
+		const src =
+			self.sanitizeBgSource(self.customBgData) ||
+			self.sanitizeBgSource(self.customBgUrl);
+
+		if (src) {
+			self.root.style.setProperty("--setting_backdrop_image", `url("${src}")`);
+			self.body.classList.add("gkfs-has-custom-bg");
+		} else {
+			self.root.style.removeProperty("--setting_backdrop_image");
+			self.body.classList.remove("gkfs-has-custom-bg");
+		}
+	},
+
+	/**
+	 * Resize an uploaded local image to max 1920px so it stays lightweight in storage.local
+	 */
+	compressUploadedImage: function (file, callback) {
+		const reader = new FileReader();
+		reader.onload = function () {
+			const img = new Image();
+			img.onload = function () {
+				const maxDim = 1920;
+				let w = img.naturalWidth || img.width;
+				let h = img.naturalHeight || img.height;
+				if (w > maxDim || h > maxDim) {
+					const scale = Math.min(maxDim / w, maxDim / h);
+					w = Math.round(w * scale);
+					h = Math.round(h * scale);
+				}
+				try {
+					const canvas = document.createElement("canvas");
+					canvas.width = w;
+					canvas.height = h;
+					const ctx = canvas.getContext("2d");
+					ctx.drawImage(img, 0, 0, w, h);
+					callback(canvas.toDataURL("image/jpeg", 0.85));
+				} catch (e) {
+					callback(typeof reader.result === "string" ? reader.result : "");
+				}
+			};
+			img.onerror = function () {
+				callback("");
+			};
+			img.src = reader.result;
+		};
+		reader.readAsDataURL(file);
 	},
 
 	/**
@@ -65,18 +151,84 @@ const optionsHandler = {
 				this.querySelectorAll("input[name]").forEach((input) => {
 					if (input.type === "checkbox") {
 						options[input.name] = Boolean(input.checked);
+					} else if (input.type === "url" || input.type === "text") {
+						options[input.name] = self.sanitizeBgSource(input.value);
 					} else {
 						options[input.name] = parseInt(input.value, 10);
 					}
 				});
+				if (options.custom_bg_url && chrome.storage.local) {
+					// Explicit URL overrides any previously uploaded local image
+					self.customBgData = "";
+					chrome.storage.local.remove("custom_bg_data");
+				}
 				self.changeOptions(options);
 				self.snapshotInitialValues();
 			});
 			self.form.addEventListener("reset", function () {
+				self.customBgData = "";
+				self.customBgUrl = "";
+				if (chrome.storage.local) {
+					chrome.storage.local.remove("custom_bg_data");
+				}
+				self.applyCustomBackground();
 				window.setTimeout(function () {
 					self.form.querySelector("input[type=submit]").click();
 				}, 1);
 			});
+
+			// Local custom background upload & clear controls (issue #48)
+			const elUploadBtn = document.getElementById("custom_bg_upload_btn");
+			const elFileInput = document.getElementById("custom_bg_file");
+			const elClearBtn = document.getElementById("custom_bg_clear_btn");
+			const elUrlInput = document.getElementById("custom_bg_url");
+
+			if (elUploadBtn && elFileInput) {
+				elUploadBtn.addEventListener("click", function () {
+					elFileInput.click();
+				});
+				elFileInput.addEventListener("change", function () {
+					const file = elFileInput.files && elFileInput.files[0];
+					if (!file) {
+						return;
+					}
+					self.compressUploadedImage(file, function (dataUrl) {
+						const safe = self.sanitizeBgSource(dataUrl);
+						if (!safe) {
+							return;
+						}
+						self.customBgData = safe;
+						if (elUrlInput) {
+							elUrlInput.value = "";
+						}
+						self.customBgUrl = "";
+						self.applyCustomBackground();
+						if (chrome.storage.local) {
+							chrome.storage.local.set({ custom_bg_data: safe });
+						}
+						self.changeOptions({ custom_bg_url: "" });
+					});
+				});
+			}
+
+			if (elClearBtn) {
+				elClearBtn.addEventListener("click", function () {
+					if (elUrlInput) {
+						elUrlInput.value = "";
+					}
+					if (elFileInput) {
+						elFileInput.value = "";
+					}
+					self.customBgUrl = "";
+					self.customBgData = "";
+					self.applyCustomBackground();
+					if (chrome.storage.local) {
+						chrome.storage.local.remove("custom_bg_data");
+					}
+					self.changeOptions({ custom_bg_url: "" });
+					self.snapshotInitialValues();
+				});
+			}
 		}
 	},
 
@@ -172,6 +324,19 @@ const optionsHandler = {
 			// Toggle dark mode
 			if (option_name === "dark_mode") {
 				self.body.classList.toggle("gkfs-dark-mode", Boolean(option_value));
+				continue;
+			}
+
+			// Custom backdrop image URL (issue #48)
+			if (option_name === "custom_bg_url") {
+				self.customBgUrl = self.sanitizeBgSource(option_value);
+				self.applyCustomBackground();
+				if (self.form) {
+					const input = self.form.querySelector('input[name="custom_bg_url"]');
+					if (input) {
+						input.value = self.customBgUrl;
+					}
+				}
 				continue;
 			}
 

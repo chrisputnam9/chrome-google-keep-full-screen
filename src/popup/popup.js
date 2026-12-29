@@ -74,7 +74,11 @@ const popup = {
 
 	renderToggle: function (enabled) {
 		popup.elToggle.checked = enabled;
-		popup.elStatus.textContent = enabled ? "On" : "Off";
+		const onLabel =
+			typeof gkfsMsg === "function" ? gkfsMsg("statusOn", "On") : "On";
+		const offLabel =
+			typeof gkfsMsg === "function" ? gkfsMsg("statusOff", "Off") : "Off";
+		popup.elStatus.textContent = enabled ? onLabel : offLabel;
 	},
 
 	applyTheme: function (darkMode) {

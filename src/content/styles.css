@@ -16,6 +16,15 @@
 	height: 100% !important;
 }
 
+/* Custom backdrop image when configured in Options (issue #48) */
+body.gkfs-has-custom-bg.gkfs-fullscreen.gkfs-has-open-note
+	.VIpgJd-TUo6Hb-xJ5Hnf.XKSfm-L9AdLc-AHe6Kc {
+	background-image: var(--setting_backdrop_image) !important;
+	background-size: cover !important;
+	background-position: center !important;
+	background-repeat: no-repeat !important;
+}
+
 /* Note - Fullscreen Default */
 .gkfs-fullscreen .IZ65Hb-n0tgWb.IZ65Hb-QQhtn .IZ65Hb-TBnied {
 	position: fixed;
@@ -147,7 +156,61 @@
 	opacity: 0.25 !important;
 }
 
-/* Fullscreen Toggle Button */
+/* Fullscreen Toggle Button & native-style Material tooltip (issue #18) */
+.IZ65Hb-n0tgWb.IZ65Hb-QQhtn
+	.IZ65Hb-TBnied
+	.IZ65Hb-yePe5c
+	.gkfs-toggle {
+	position: relative;
+}
+
+.IZ65Hb-n0tgWb.IZ65Hb-QQhtn
+	.IZ65Hb-TBnied
+	.IZ65Hb-yePe5c
+	.gkfs-toggle::after {
+	content: attr(data-tooltip);
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	transform: translateX(-50%);
+	background: rgba(60, 64, 67, 0.92);
+	color: #ffffff;
+	font-family: Roboto, Arial, sans-serif;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 16px;
+	letter-spacing: 0.01em;
+	padding: 4px 8px;
+	border-radius: 4px;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	z-index: 5000;
+	transition: opacity 0.12s ease 0.15s;
+}
+
+body.gkfs-dark-mode
+	.IZ65Hb-n0tgWb.IZ65Hb-QQhtn
+	.IZ65Hb-TBnied
+	.IZ65Hb-yePe5c
+	.gkfs-toggle::after {
+	background: #3c4043;
+	color: #e8eaed;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.IZ65Hb-n0tgWb.IZ65Hb-QQhtn
+	.IZ65Hb-TBnied
+	.IZ65Hb-yePe5c
+	.gkfs-toggle:hover::after,
+.IZ65Hb-n0tgWb.IZ65Hb-QQhtn
+	.IZ65Hb-TBnied
+	.IZ65Hb-yePe5c
+	.gkfs-toggle:focus-visible::after {
+	opacity: 1;
+}
+
+/* Fullscreen Toggle Button Icon */
 .IZ65Hb-n0tgWb.IZ65Hb-QQhtn
 	.IZ65Hb-TBnied
 	.IZ65Hb-yePe5c

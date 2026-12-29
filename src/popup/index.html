@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<title>Google Keep - Full Screen Edit</title>
+		<title data-i18n="extName">Full Screen Editing for Google Keep Notes</title>
 		<link rel="stylesheet" href="/src/popup/style.css" />
 	</head>
 	<body>
@@ -16,9 +16,9 @@
 					height="28"
 				/>
 				<div class="popup-title-group">
-					<h1>Full Screen Edit for Google Keep</h1>
-					<p class="popup-subtitle">
-						Unofficial add-on for <strong>keep.google.com</strong>
+					<h1 data-i18n="extName">Full Screen Editing for Google Keep Notes</h1>
+					<p class="popup-subtitle" data-i18n="popupSubtitle">
+						Unofficial add-on for keep.google.com
 					</p>
 				</div>
 			</header>
@@ -26,7 +26,7 @@
 			<section class="popup-section toggle-card">
 				<label class="toggle-row" for="toggle-fullscreen">
 					<span class="toggle-text">
-						<span class="toggle-label">Full-screen note editing</span>
+						<span class="toggle-label" data-i18n="popupToggleLabel">Full-screen note editing</span>
 						<span class="toggle-status" id="toggle-status">On</span>
 					</span>
 					<input
@@ -37,9 +37,8 @@
 					<span class="toggle-switch" aria-hidden="true"></span>
 				</label>
 				<p class="hint">
-					Open any note at <strong>keep.google.com</strong> to edit
-					full-screen. Toggle anytime using the expand icon on a note
-					or <kbd id="shortcut-hint">Ctrl+Shift+F</kbd>.
+					<span data-i18n="popupHintBefore">Open any note at keep.google.com to edit full-screen. Toggle anytime with the expand icon on a note or</span>
+					<kbd id="shortcut-hint">Ctrl+Shift+F</kbd>.
 				</p>
 			</section>
 
@@ -49,17 +48,17 @@
 					href="https://keep.google.com/"
 					target="_blank"
 					rel="noopener noreferrer"
+					data-i18n="popupOpenKeep"
 				>
 					Open Google Keep
 				</a>
-				<p class="note-web-only">
-					Works on the Google Keep website (not the standalone offline
-					app).
+				<p class="note-web-only" data-i18n="popupWebOnly">
+					Works on the Google Keep website (not the standalone offline app).
 				</p>
 			</section>
 
 			<footer class="popup-footer">
-				<button type="button" id="btn-options" class="footer-link">
+				<button type="button" id="btn-options" class="footer-link" data-i18n="linkOptions">
 					Options
 				</button>
 				<span class="footer-sep" aria-hidden="true">&middot;</span>
@@ -68,6 +67,7 @@
 					target="_blank"
 					rel="noopener noreferrer"
 					class="footer-link"
+					data-i18n="linkHelpInfo"
 				>
 					Help &amp; Info
 				</a>
@@ -77,11 +77,13 @@
 					target="_blank"
 					rel="noopener noreferrer"
 					class="footer-link"
+					data-i18n="linkIssues"
 				>
 					Issues
 				</a>
 			</footer>
 		</div>
+		<script src="/src/shared/i18n.js"></script>
 		<script src="/src/popup/popup.js"></script>
 	</body>
 </html>

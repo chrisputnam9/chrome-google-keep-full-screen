@@ -1,0 +1,101 @@
+{
+	"extName": {
+		"message": "Google Keep フルスクリーン編集"
+	},
+	"extShortName": {
+		"message": "Keep 全画面"
+	},
+	"extDescription": {
+		"message": "Google Keep のメモ編集画面をブラウザウィンドウ全体に表示します"
+	},
+	"cmdToggleFullscreen": {
+		"message": "フルスクリーン編集を切り替え"
+	},
+	"toggleTooltip": {
+		"message": "フルスクリーン切替"
+	},
+	"menuInfoHelp": {
+		"message": "フルスクリーン情報とヘルプ"
+	},
+	"menuOptions": {
+		"message": "フルスクリーン設定"
+	},
+	"popupSubtitle": {
+		"message": "keep.google.com 用の非公式拡張機能"
+	},
+	"popupToggleLabel": {
+		"message": "メモのフルスクリーン編集"
+	},
+	"statusOn": {
+		"message": "オン"
+	},
+	"statusOff": {
+		"message": "オフ"
+	},
+	"popupHintBefore": {
+		"message": "keep.google.com でメモを開くと全画面で編集できます。メモの展開アイコンまたはショートカットで切替："
+	},
+	"popupOpenKeep": {
+		"message": "Google Keep を開く"
+	},
+	"popupWebOnly": {
+		"message": "Web版 Google Keep (keep.google.com) のみ対応しています。"
+	},
+	"linkOptions": {
+		"message": "設定"
+	},
+	"linkHelpInfo": {
+		"message": "ヘルプ"
+	},
+	"linkIssues": {
+		"message": "不具合報告"
+	},
+	"optionsTitle": {
+		"message": "設定 - Google Keep フルスクリーン編集"
+	},
+	"optSize": {
+		"message": "サイズ"
+	},
+	"optPaddingH": {
+		"message": "左右の余白"
+	},
+	"optPaddingV": {
+		"message": "上下の余白"
+	},
+	"optBackdropOpacity": {
+		"message": "背景を隠す濃さ"
+	},
+	"optMenuOpacity": {
+		"message": "ボタンの表示濃さ"
+	},
+	"optTabTitle": {
+		"message": "開いているメモのタイトルをブラウザタブに表示"
+	},
+	"optCustomBg": {
+		"message": "カスタム背景画像（任意）"
+	},
+	"optCustomBgPlaceholder": {
+		"message": "https://example.com/wallpaper.jpg"
+	},
+	"optCustomBgUpload": {
+		"message": "画像を選択"
+	},
+	"optCustomBgClear": {
+		"message": "クリア"
+	},
+	"optCustomBgHint": {
+		"message": "サイズが100%未満のとき背景に表示されます。HTTPS画像URLを入力するかローカル画像を選択してください。"
+	},
+	"btnSavePreview": {
+		"message": "保存して確認"
+	},
+	"btnResetDefaults": {
+		"message": "初期化"
+	},
+	"btnClose": {
+		"message": "閉じる"
+	},
+	"linkExtInfoHelp": {
+		"message": "拡張機能の情報とヘルプ"
+	}
+}

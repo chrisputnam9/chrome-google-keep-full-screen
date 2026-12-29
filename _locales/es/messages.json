@@ -1,0 +1,101 @@
+{
+	"extName": {
+		"message": "Edición a pantalla completa para Google Keep"
+	},
+	"extShortName": {
+		"message": "FSE para Keep"
+	},
+	"extDescription": {
+		"message": "Permite editar notas de Google Keep usando toda la ventana del navegador"
+	},
+	"cmdToggleFullscreen": {
+		"message": "Alternar edición a pantalla completa"
+	},
+	"toggleTooltip": {
+		"message": "Alternar pantalla completa"
+	},
+	"menuInfoHelp": {
+		"message": "Información y ayuda de pantalla completa"
+	},
+	"menuOptions": {
+		"message": "Opciones de pantalla completa"
+	},
+	"popupSubtitle": {
+		"message": "Complemento no oficial para keep.google.com"
+	},
+	"popupToggleLabel": {
+		"message": "Edición a pantalla completa"
+	},
+	"statusOn": {
+		"message": "Activado"
+	},
+	"statusOff": {
+		"message": "Desactivado"
+	},
+	"popupHintBefore": {
+		"message": "Abre cualquier nota en keep.google.com para editarla a pantalla completa. Alterna con el icono de expandir o con"
+	},
+	"popupOpenKeep": {
+		"message": "Abrir Google Keep"
+	},
+	"popupWebOnly": {
+		"message": "Funciona en el sitio web de Google Keep (no en la app sin conexión)."
+	},
+	"linkOptions": {
+		"message": "Opciones"
+	},
+	"linkHelpInfo": {
+		"message": "Ayuda"
+	},
+	"linkIssues": {
+		"message": "Problemas"
+	},
+	"optionsTitle": {
+		"message": "Opciones - Edición a pantalla completa para Google Keep"
+	},
+	"optSize": {
+		"message": "Tamaño"
+	},
+	"optPaddingH": {
+		"message": "Margen horizontal"
+	},
+	"optPaddingV": {
+		"message": "Margen vertical"
+	},
+	"optBackdropOpacity": {
+		"message": "Ocultar fondo"
+	},
+	"optMenuOpacity": {
+		"message": "Visibilidad de botones"
+	},
+	"optTabTitle": {
+		"message": "Mostrar título de la nota en la pestaña"
+	},
+	"optCustomBg": {
+		"message": "Imagen de fondo personalizada (opcional)"
+	},
+	"optCustomBgPlaceholder": {
+		"message": "https://ejemplo.com/fondo.jpg"
+	},
+	"optCustomBgUpload": {
+		"message": "Subir imagen"
+	},
+	"optCustomBgClear": {
+		"message": "Quitar"
+	},
+	"optCustomBgHint": {
+		"message": "Se muestra detrás de la nota cuando el tamaño es menor al 100%. Pega una URL HTTPS o sube una imagen local."
+	},
+	"btnSavePreview": {
+		"message": "Guardar y ver"
+	},
+	"btnResetDefaults": {
+		"message": "Restablecer"
+	},
+	"btnClose": {
+		"message": "Cerrar"
+	},
+	"linkExtInfoHelp": {
+		"message": "Información y ayuda de la extensión"
+	}
+}
