@@ -85,8 +85,8 @@ jobs:
           CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
           CHROME_BETA_EXTENSION_ID: ${{ secrets.CHROME_BETA_EXTENSION_ID }}
         run: |
-          if [[ -z "${CHROME_CLIENT_ID}" || -z "${CHROME_CLIENT_SECRET}" || -z "${CHROME_REFRESH_TOKEN}" || -z "${CHROME_PUBLISHER_ID}" ]]; then
-            echo "::warning::Chrome Web Store secrets are not configured yet; skipping CWS upload. See publish/PUBLISHING.md."
+          if [[ -z "${CHROME_CLIENT_ID}" || -z "${CHROME_CLIENT_SECRET}" || -z "${CHROME_REFRESH_TOKEN}" ]]; then
+            echo "::warning::Chrome Web Store OAuth secrets are not configured yet; skipping CWS upload. See publish/PUBLISHING.md."
             exit 0
           fi
 

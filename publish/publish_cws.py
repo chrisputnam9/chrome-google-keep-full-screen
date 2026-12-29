@@ -15,6 +15,7 @@ OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token"
 CWS_UPLOAD_BASE = "https://chromewebstore.googleapis.com/upload/v2"
 CWS_API_BASE = "https://chromewebstore.googleapis.com/v2"
 
+DEFAULT_PUBLISHER_ID = "5205344e-c7ba-433c-a770-beaa131b98e0"
 DEFAULT_PROD_EXTENSION_ID = "kcfmkpjpemonceecfpgamaahlkfpjhdk"
 DEFAULT_BETA_EXTENSION_ID = "dohfmmgobmpcdphilnikejmefkhbmmdp"
 
@@ -149,7 +150,11 @@ def main(argv: list[str] | None = None) -> int:
     client_id = os.environ.get("CHROME_CLIENT_ID", "").strip()
     client_secret = os.environ.get("CHROME_CLIENT_SECRET", "").strip()
     refresh_token = os.environ.get("CHROME_REFRESH_TOKEN", "").strip()
-    publisher_id = (args.publisher_id or os.environ.get("CHROME_PUBLISHER_ID", "")).strip()
+    publisher_id = (
+        args.publisher_id
+        or os.environ.get("CHROME_PUBLISHER_ID", "").strip()
+        or DEFAULT_PUBLISHER_ID
+    )
 
     default_ext = DEFAULT_BETA_EXTENSION_ID if args.beta else DEFAULT_PROD_EXTENSION_ID
     env_ext = os.environ.get("CHROME_BETA_EXTENSION_ID" if args.beta else "CHROME_EXTENSION_ID", "").strip()
@@ -161,7 +166,6 @@ def main(argv: list[str] | None = None) -> int:
             ("CHROME_CLIENT_ID", client_id),
             ("CHROME_CLIENT_SECRET", client_secret),
             ("CHROME_REFRESH_TOKEN", refresh_token),
-            ("CHROME_PUBLISHER_ID", publisher_id),
         ]
         if not val
     ]

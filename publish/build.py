@@ -17,7 +17,7 @@ TARGETS = [
     ("firefox", ROOT / "publish/manifest-firefox.json"),
 ]
 
-INCLUDE_TOP = ["images", "src", "LICENSE", "README.md", "SECURITY.md"]
+INCLUDE_TOP = ["_locales", "images", "src", "LICENSE", "README.md", "SECURITY.md"]
 
 
 def _manifest_referenced_files(mf: dict) -> list[str]:
@@ -95,6 +95,24 @@ def validate(expected_version: str | None = None) -> tuple[str, list[str]]:
         css = css_path.read_text(encoding="utf-8")
         if css.count("{") != css.count("}"):
             errors.append(f"{rel}: unbalanced braces ({css.count('{')} open vs {css.count('}')} close)")
+
+    locales_dir = ROOT / "_locales"
+    if locales_dir.is_dir():
+        en_file = locales_dir / "en" / "messages.json"
+        if not en_file.is_file():
+            errors.append("_locales: missing default _locales/en/messages.json")
+        for msg_path in sorted(locales_dir.rglob("messages.json")):
+            rel = msg_path.relative_to(ROOT).as_posix()
+            try:
+                msg_data = json.loads(msg_path.read_text(encoding="utf-8"))
+                if not isinstance(msg_data, dict):
+                    errors.append(f"{rel}: expected JSON object")
+                else:
+                    for key, val in msg_data.items():
+                        if not isinstance(val, dict) or not isinstance(val.get("message"), str):
+                            errors.append(f"{rel}: key {key!r} missing string 'message'")
+            except json.JSONDecodeError as exc:
+                errors.append(f"{rel}: invalid JSON: {exc}")
 
     return version, errors
 

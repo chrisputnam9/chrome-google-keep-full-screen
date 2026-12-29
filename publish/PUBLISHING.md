@@ -1,8 +1,9 @@
-# Extension CI & Store Publishing Pipeline
+# Extension CI, Monitoring & Store Publishing Pipeline
 
-This repo uses two GitHub Actions workflows with zero third-party publish actions (stdlib Python only):
+This repo uses three GitHub Actions workflows with zero third-party publish actions (stdlib Python + Node only):
 
-- **`.github/workflows/ci.yml`** - Runs on every PR and push to `master`: checks JS syntax (`node --check`), validates all 3 manifests/HTML/CSS (`publish/build.py`), and uploads downloadable Chrome, Edge, and Firefox `.zip` artifacts.
+- **`.github/workflows/ci.yml`** - Runs on every PR and push to `master`: checks JS syntax (`node --check`), validates all 3 manifests/HTML/CSS/locales (`publish/build.py`), runs behavioral smoke tests (`publish/smoke_test.js`), and uploads downloadable Chrome, Edge, and Firefox `.zip` artifacts.
+- **`.github/workflows/monitor.yml`** - Weekly scheduled check (Mondays 13:00 UTC) + manual dispatch: re-runs validation/smoke tests, checks live Chrome/Edge/Firefox store listings (`publish/check_stores.py`), and opens/updates a GitHub issue on failure.
 - **`.github/workflows/publish.yml`** - Runs on version tags (`v*.*.*`) or manually from the **Actions** tab:
   - Validates that the tag matches `version` across all 3 manifests (`publish/manifest-{chrome,edge,firefox}.json`).
   - Creates (or updates) a GitHub Release with all 3 browser zips attached.
@@ -10,30 +11,29 @@ This repo uses two GitHub Actions workflows with zero third-party publish action
 
 ## One-Time Chrome Web Store API v2 Setup
 
-Extension IDs are already defaulted in `publish/publish_cws.py`:
-- Production: `kcfmkpjpemonceecfpgamaahlkfpjhdk`
-- Beta: `dohfmmgobmpcdphilnikejmefkhbmmdp`
+Your Publisher ID and Extension IDs are already defaulted in `publish/publish_cws.py`:
+- Publisher ID: `5205344e-c7ba-433c-a770-beaa131b98e0` (override with `CHROME_PUBLISHER_ID` if ever changed)
+- Production Extension ID: `kcfmkpjpemonceecfpgamaahlkfpjhdk`
+- Beta Extension ID: `dohfmmgobmpcdphilnikejmefkhbmmdp`
 
-You only need 4 GitHub Actions secrets:
+You only need **3 GitHub Actions OAuth secrets**:
 
-1. **Get your Publisher ID:** Open the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole/), go to **Account**, and copy your **Publisher ID**.
-2. **Enable the API in Google Cloud Console:**
+1. **Enable the API in Google Cloud Console:**
    - Open [Google Cloud Console](https://console.cloud.google.com/) and select/create a personal project.
    - Enable **Chrome Web Store API**.
    - Under **OAuth consent screen**, set Publishing status to **In production** (if left in Testing, Google expires refresh tokens after 7 days).
    - Under **Credentials**, create an **OAuth client ID** (Application type: **Web application**) and add `https://developers.google.com/oauthplayground` as an Authorized redirect URI.
    - Copy the **Client ID** and **Client Secret**.
-3. **Generate a Refresh Token:**
+2. **Generate a Refresh Token:**
    - Open [OAuth 2.0 Playground](https://developers.google.com/oauthplayground/).
    - Click the gear icon (top right), check **Use your own OAuth credentials**, and enter your Client ID and Client Secret.
    - Enter scope `https://www.googleapis.com/auth/chromewebstore`, click **Authorize APIs**, and sign in with the Google account that owns the Chrome Web Store listing.
    - Click **Exchange authorization code for tokens** and copy the **Refresh token**.
-4. **Save the 4 secrets to GitHub** (Settings -> Secrets and variables -> Actions, or via CLI):
+3. **Save the 3 secrets to GitHub** (Settings -> Secrets and variables -> Actions, or via CLI):
    ```bash
    gh secret set CHROME_CLIENT_ID --repo chrisputnam9/chrome-google-keep-full-screen
    gh secret set CHROME_CLIENT_SECRET --repo chrisputnam9/chrome-google-keep-full-screen
    gh secret set CHROME_REFRESH_TOKEN --repo chrisputnam9/chrome-google-keep-full-screen
-   gh secret set CHROME_PUBLISHER_ID --repo chrisputnam9/chrome-google-keep-full-screen
    ```
 
 ## How to Release a New Version
