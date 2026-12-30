@@ -39,10 +39,12 @@ The simplest method is to install from the extension or add-on page for your bro
 - [Install in Edge](https://microsoftedge.microsoft.com/addons/detail/google-keep-full-screen/mfbggeknlmaadiommcbkidgofgkmdakf)
 - [Install in Firefox](https://addons.mozilla.org/en-US/firefox/addon/google-keep-full-screen-edit/)
 
-#### Manual Installation for Development (Sideloading)
+#### Manual Installation for Development (Sideloading & Live Reload)
 
 This is useful if you want to change the extension or use it as an example to create your own.
 
+- **Auto-reloading dev build:** run `python3 publish/dev_reload.py --out /tmp/keep-ext-dev`, then load `/tmp/keep-ext-dev` unpacked in `chrome://extensions`. Saving any file under `src/`, `_locales/`, `images/`, or `publish/manifest-chrome.json` automatically reloads the extension and refreshes open Google Keep tabs (dev-only reloader is never bundled into release zips).
+- **Real Chromium E2E test:** `node publish/e2e_test.mjs` (uses Playwright Chromium `--load-extension` to verify popup, options, custom background, tooltip, direct links, tab title, `?fullscreen`, and dev auto-reload).
 - [Sideload in Chrome](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
 - [Sideload in Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Your_first_WebExtension#installing)
 - [Sideload in Edge](https://docs.microsoft.com/en-us/microsoft-edge/extensions-chromium/getting-started/extension-sideloading)

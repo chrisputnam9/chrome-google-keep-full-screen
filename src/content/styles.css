@@ -171,8 +171,7 @@ body.gkfs-has-custom-bg.gkfs-fullscreen.gkfs-has-open-note
 	content: attr(data-tooltip);
 	position: absolute;
 	bottom: calc(100% + 6px);
-	left: 50%;
-	transform: translateX(-50%);
+	left: 0;
 	background: rgba(60, 64, 67, 0.92);
 	color: #ffffff;
 	font-family: Roboto, Arial, sans-serif;
