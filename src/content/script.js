@@ -314,6 +314,7 @@ const main = {
 		}
 		return (
 			elNote.querySelector(main.SELECTOR_NOTE_TITLE) ||
+			elNote.querySelector('.IZ65Hb-r4nke-haAclf [role="textbox"]') ||
 			elNote.querySelector('.IZ65Hb-r4nke-haAclf [contenteditable="true"]') ||
 			elNote.querySelector('[aria-label="Title"]')
 		);
@@ -454,8 +455,36 @@ const Note = function (el, elContainer) {
 		return null;
 	};
 
+	inst.find_toolbar_bar = function () {
+		const legacy = inst.el.querySelector(main.SELECTOR_OPEN_NOTE_TOOLBAR);
+		if (legacy) {
+			legacy.classList.add("gkfs-toolbar");
+			return legacy;
+		}
+
+		const roleToolbar = inst.el.querySelector('[role="toolbar"]');
+		const moreBtn = inst.find_more_button(inst.el);
+		const seed = roleToolbar || (moreBtn && moreBtn.parentElement);
+		if (!seed) {
+			return null;
+		}
+
+		// Walk up to the direct child of .IZ65Hb-TBnied (the full bottom bar row)
+		let bar = seed;
+		while (bar.parentElement && bar.parentElement !== inst.el) {
+			const parent = bar.parentElement;
+			if (parent.matches && parent.matches(main.SELECTOR_NOTE_CONTENT)) {
+				break;
+			}
+			bar = parent;
+		}
+
+		bar.classList.add("gkfs-toolbar");
+		return bar;
+	};
+
 	inst.ensure_toggle_button = function () {
-		const elToolbar = inst.el.querySelector(main.SELECTOR_OPEN_NOTE_TOOLBAR);
+		const elToolbar = inst.find_toolbar_bar();
 		if (!elToolbar) {
 			return false;
 		}
@@ -474,6 +503,7 @@ const Note = function (el, elContainer) {
 				: "Full-screen Toggle";
 		const elBtnToggle = document.createElement("div");
 		elBtnToggle.setAttribute("role", "button");
+		elBtnToggle.setAttribute("tabindex", "0");
 		elBtnToggle.setAttribute("aria-label", toggleLabel);
 		elBtnToggle.setAttribute("data-tooltip", toggleLabel);
 		elBtnToggle.classList.add(
@@ -493,8 +523,9 @@ const Note = function (el, elContainer) {
 		if (elBtnMore) {
 			elBtnMore.insertAdjacentElement("beforebegin", elBtnToggle);
 		} else {
-			// Fallback: insert into the first toolbar button group (or toolbar itself)
-			const firstGroup = elToolbar.firstElementChild;
+			// Fallback: insert into [role="toolbar"], first button group, or toolbar itself
+			const innerToolbar = elToolbar.querySelector('[role="toolbar"]');
+			const firstGroup = innerToolbar || elToolbar.firstElementChild;
 			if (firstGroup && firstGroup.querySelector('[role="button"]')) {
 				firstGroup.insertAdjacentElement("beforeend", elBtnToggle);
 			} else {

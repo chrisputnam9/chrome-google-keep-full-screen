@@ -47,6 +47,8 @@ const KEEP_FIXTURE_HTML = `<!doctype html>
 </html>`.replace('class="VIpgJd-TUo6Hb-xJ5Hnf.XKSfm-L9AdLc-AHe6Kc"', 'class="VIpgJd-TUo6Hb-xJ5Hnf XKSfm-L9AdLc-AHe6Kc"');
 
 async function mountDirectLinkNote(page, titleText = "Grocery List") {
+	// Matches live Dec 2026 Google Keep DOM: .IZ65Hb-yePe5c and .r4nke-YPqjbf are gone;
+	// toolbar uses [role="toolbar"] + [role="button"][aria-label="More"] and title uses [role="textbox"].
 	await page.evaluate((title) => {
 		const container = document.createElement("div");
 		container.className = "IZ65Hb-n0tgWb IZ65Hb-QQhtn";
@@ -54,17 +56,18 @@ async function mountDirectLinkNote(page, titleText = "Grocery List") {
 			<div class="IZ65Hb-TBnied">
 				<div class="IZ65Hb-s2gQvd">
 					<div class="IZ65Hb-r4nke-haAclf">
-						<div class="r4nke-YPqjbf" contenteditable="true">${title}</div>
+						<div role="textbox" contenteditable="true" style="font-size:20px;font-weight:500;">${title}</div>
 					</div>
 					<div class="IZ65Hb-qJTHM-haAclf">
 						<div role="textbox" contenteditable="true">Organic apples and spinach</div>
 					</div>
 					<div class="IZ65Hb-jfdpUb-fmcmS">Edited Mar 27, 2022</div>
 				</div>
-				<div class="IZ65Hb-yePe5c">
-					<div class="toolbar-group" style="display:flex;gap:8px;align-items:center;">
-						<div role="button" aria-haspopup="true" aria-label="More" class="Q0hgme-LgbsSe xl07Ob">⋮</div>
+				<div class="NEW-KEEP-BAR-2026" style="display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 12px;border-top:1px solid #e0e0e0;background:#fff;">
+					<div role="toolbar" style="display:flex;gap:8px;align-items:center;">
+						<div role="button" aria-haspopup="true" aria-label="More" style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;">⋮</div>
 					</div>
+					<div role="button">Close</div>
 				</div>
 			</div>
 		`;
@@ -166,12 +169,18 @@ async function runMainTests() {
 		const state = await keepPage.evaluate(() => {
 			const btn = document.querySelector(".gkfs-toggle");
 			const edited = document.querySelector(".IZ65Hb-jfdpUb-fmcmS");
+			const bar = document.querySelector(".gkfs-toolbar");
+			const btnRect = btn ? btn.getBoundingClientRect() : null;
 			return {
 				fullscreen: document.body.classList.contains("gkfs-fullscreen"),
 				hasOpenNote: document.body.classList.contains("gkfs-has-open-note"),
 				title: document.title,
 				btnTooltip: btn ? btn.getAttribute("data-tooltip") : null,
 				btnNativeTitle: btn ? btn.getAttribute("title") : null,
+				btnWidth: btnRect ? Math.round(btnRect.width) : 0,
+				btnHeight: btnRect ? Math.round(btnRect.height) : 0,
+				barTagged: Boolean(bar && bar.classList.contains("NEW-KEEP-BAR-2026")),
+				barPosition: bar ? getComputedStyle(bar).position : null,
 				editedDisplay: edited ? getComputedStyle(edited).display : null,
 			};
 		});
@@ -180,6 +189,10 @@ async function runMainTests() {
 		assert.strictEqual(state.title, "Grocery List - Google Keep");
 		assert.strictEqual(state.btnTooltip, "Full-screen Toggle");
 		assert.strictEqual(state.btnNativeTitle, null, "Native OS title attribute must be absent (#18)");
+		assert.strictEqual(state.btnWidth, 32, "Toggle button must stay 32px wide without Closure classes");
+		assert.strictEqual(state.btnHeight, 32, "Toggle button must stay 32px tall without Closure classes");
+		assert.strictEqual(state.barTagged, true, "Bottom bar without .IZ65Hb-yePe5c must be tagged .gkfs-toolbar");
+		assert.strictEqual(state.barPosition, "absolute", "Tagged .gkfs-toolbar must pin to bottom in fullscreen");
 		assert.notStrictEqual(state.editedDisplay, "none", "Edited timestamp must be visible (#49)");
 
 		await keepPage.locator(".gkfs-toggle").hover();
