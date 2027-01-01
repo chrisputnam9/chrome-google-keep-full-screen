@@ -1,0 +1,101 @@
+{
+	"extName": {
+		"message": "Полноэкранное редактирование для Google Keep"
+	},
+	"extShortName": {
+		"message": "FSE для Keep"
+	},
+	"extDescription": {
+		"message": "Разворачивает редактирование заметок Google Keep на всё окно браузера"
+	},
+	"cmdToggleFullscreen": {
+		"message": "Переключить полноэкранный режим"
+	},
+	"toggleTooltip": {
+		"message": "Полноэкранный режим"
+	},
+	"menuInfoHelp": {
+		"message": "Справка (Полноэкранный режим)"
+	},
+	"menuOptions": {
+		"message": "Настройки (Полноэкранный режим)"
+	},
+	"popupSubtitle": {
+		"message": "Неофициальное расширение для keep.google.com"
+	},
+	"popupToggleLabel": {
+		"message": "Полноэкранный режим заметок"
+	},
+	"statusOn": {
+		"message": "Вкл"
+	},
+	"statusOff": {
+		"message": "Выкл"
+	},
+	"popupHintBefore": {
+		"message": "Откройте любую заметку на keep.google.com для редактирования на весь экран. Переключайте кнопкой на заметке или"
+	},
+	"popupOpenKeep": {
+		"message": "Открыть Google Keep"
+	},
+	"popupWebOnly": {
+		"message": "Работает на сайте keep.google.com (не в офлайн-приложении)."
+	},
+	"linkOptions": {
+		"message": "Настройки"
+	},
+	"linkHelpInfo": {
+		"message": "Справка"
+	},
+	"linkIssues": {
+		"message": "Сообщить об ошибке"
+	},
+	"optionsTitle": {
+		"message": "Настройки - Полноэкранный режим Google Keep"
+	},
+	"optSize": {
+		"message": "Размер"
+	},
+	"optPaddingH": {
+		"message": "Горизонтальные отступы"
+	},
+	"optPaddingV": {
+		"message": "Вертикальные отступы"
+	},
+	"optBackdropOpacity": {
+		"message": "Затемнение фона"
+	},
+	"optMenuOpacity": {
+		"message": "Видимость кнопок заметки"
+	},
+	"optTabTitle": {
+		"message": "Показывать название заметки во вкладке браузера"
+	},
+	"optCustomBg": {
+		"message": "Своё фоновое изображение (необязательно)"
+	},
+	"optCustomBgPlaceholder": {
+		"message": "https://example.com/wallpaper.jpg"
+	},
+	"optCustomBgUpload": {
+		"message": "Загрузить файл"
+	},
+	"optCustomBgClear": {
+		"message": "Очистить"
+	},
+	"optCustomBgHint": {
+		"message": "Отображается за заметкой, если размер меньше 100%. Вставьте HTTPS-ссылку или загрузите локальное изображение."
+	},
+	"btnSavePreview": {
+		"message": "Сохранить"
+	},
+	"btnResetDefaults": {
+		"message": "Сбросить"
+	},
+	"btnClose": {
+		"message": "Закрыть"
+	},
+	"linkExtInfoHelp": {
+		"message": "Информация и справка"
+	}
+}

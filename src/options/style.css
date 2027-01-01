@@ -119,8 +119,47 @@ form input[type="button"] {
 	width: 140px;
 }
 
+form input[type="checkbox"] {
+	width: auto;
+	margin: 0 8px 0 0;
+	padding: 0;
+	vertical-align: middle;
+}
+
+.custom-bg-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 5px;
+}
+
+.custom-bg-controls input[type="url"] {
+	width: 280px;
+	max-width: 100%;
+	margin-top: 0;
+	font-weight: 400;
+}
+
+.custom-bg-controls input[type="button"] {
+	width: auto;
+	margin-top: 0;
+	padding: 10px 14px;
+}
+
+.option-hint {
+	display: block;
+	margin-top: 5px;
+	font-size: 0.82rem;
+	opacity: 0.7;
+}
+
 form p span {
 	font-weight: 600;
+}
+
+form label span {
+	font-weight: inherit;
 }
 
 form label.info:after {

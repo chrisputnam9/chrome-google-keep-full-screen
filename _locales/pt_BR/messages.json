@@ -1,0 +1,101 @@
+{
+	"extName": {
+		"message": "Edição em tela cheia para Google Keep"
+	},
+	"extShortName": {
+		"message": "FSE para Keep"
+	},
+	"extDescription": {
+		"message": "Faz a edição de notas do Google Keep ocupar toda a janela do navegador"
+	},
+	"cmdToggleFullscreen": {
+		"message": "Alternar edição em tela cheia"
+	},
+	"toggleTooltip": {
+		"message": "Alternar tela cheia"
+	},
+	"menuInfoHelp": {
+		"message": "Informações e ajuda (Tela cheia)"
+	},
+	"menuOptions": {
+		"message": "Opções (Tela cheia)"
+	},
+	"popupSubtitle": {
+		"message": "Extensão não oficial para keep.google.com"
+	},
+	"popupToggleLabel": {
+		"message": "Edição em tela cheia"
+	},
+	"statusOn": {
+		"message": "Ativado"
+	},
+	"statusOff": {
+		"message": "Desativado"
+	},
+	"popupHintBefore": {
+		"message": "Abra qualquer nota em keep.google.com para editar em tela cheia. Alterne usando o ícone na nota ou"
+	},
+	"popupOpenKeep": {
+		"message": "Abrir Google Keep"
+	},
+	"popupWebOnly": {
+		"message": "Funciona no site do Google Keep (não no aplicativo offline)."
+	},
+	"linkOptions": {
+		"message": "Opções"
+	},
+	"linkHelpInfo": {
+		"message": "Ajuda"
+	},
+	"linkIssues": {
+		"message": "Problemas"
+	},
+	"optionsTitle": {
+		"message": "Opções - Edição em tela cheia para Google Keep"
+	},
+	"optSize": {
+		"message": "Tamanho"
+	},
+	"optPaddingH": {
+		"message": "Margem horizontal"
+	},
+	"optPaddingV": {
+		"message": "Margem vertical"
+	},
+	"optBackdropOpacity": {
+		"message": "Ocultar fundo"
+	},
+	"optMenuOpacity": {
+		"message": "Visibilidade dos botões"
+	},
+	"optTabTitle": {
+		"message": "Mostrar título da nota na aba do navegador"
+	},
+	"optCustomBg": {
+		"message": "Imagem de fundo personalizada (opcional)"
+	},
+	"optCustomBgPlaceholder": {
+		"message": "https://exemplo.com/fundo.jpg"
+	},
+	"optCustomBgUpload": {
+		"message": "Enviar imagem"
+	},
+	"optCustomBgClear": {
+		"message": "Limpar"
+	},
+	"optCustomBgHint": {
+		"message": "Exibida atrás da nota quando o tamanho for menor que 100%. Cole uma URL HTTPS ou envie uma imagem local."
+	},
+	"btnSavePreview": {
+		"message": "Salvar e ver"
+	},
+	"btnResetDefaults": {
+		"message": "Redefinir"
+	},
+	"btnClose": {
+		"message": "Fechar"
+	},
+	"linkExtInfoHelp": {
+		"message": "Informações e ajuda da extensão"
+	}
+}

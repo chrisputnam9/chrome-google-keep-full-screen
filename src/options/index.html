@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<title>Google Keep Full Screen Edit Options</title>
+		<title data-i18n="optionsTitle">Full Screen Editing for Google Keep - Options</title>
 		<!-- Options-specific styling -->
 		<link rel="stylesheet" href="/src/options/style.css" />
 		<!-- Share stylesheet with fullscreen to see impact -->
@@ -15,8 +15,8 @@
 			<div class="IZ65Hb-TBnied">
 				<div class="IZ65Hb-s2gQvd">
 					<div class="IZ65Hb-r4nke-haAclf">
-						<h1 class="r4nke-YPqjbf">
-							Google Keep Full Screen Edit Options
+						<h1 class="r4nke-YPqjbf" data-i18n="optionsTitle">
+							Full Screen Editing for Google Keep - Options
 						</h1>
 					</div>
 
@@ -28,10 +28,10 @@
 										class="info"
 										for="note_size"
 										title="Percentage of screen size (1-100)
-that the note should take up when fullscren is enabled.
+that the note should take up when fullscreen is enabled.
 
 Note that width and height will never drop below minimal values to ensure basic functionality."
-										>&#x21f1; Size</label
+										>&#x21f1; <span data-i18n="optSize">Size</span></label
 									>
 									<input
 										type="number"
@@ -53,7 +53,7 @@ Note that width and height will never drop below minimal values to ensure basic 
 										for="note_padding_horizontal"
 										title="Percentage of note size (0-40)
 to horizontally pad (add margin to left and right of) note content when fullscreen is enabled."
-										>&#x2194; Horizontal Padding</label
+										>&#x2194; <span data-i18n="optPaddingH">Horizontal Padding</span></label
 									>
 									<input
 										type="number"
@@ -75,7 +75,7 @@ to horizontally pad (add margin to left and right of) note content when fullscre
 										for="note_padding_vertical"
 										title="Percentage of note size (0-10)
 to vertically pad (add margin to top and bottom of) note content when fullscreen is enabled."
-										>&#x2195; Vertical Padding</label
+										>&#x2195; <span data-i18n="optPaddingV">Vertical Padding</span></label
 									>
 									<input
 										type="number"
@@ -100,7 +100,7 @@ to vertically pad (add margin to top and bottom of) note content when fullscreen
 How much to hide background (other notes) when fullscreen is enabled.
 
 100 is fully hidden, 0 is fully visible background."
-										>&#x274F; Hide Background</label
+										>&#x274F; <span data-i18n="optBackdropOpacity">Hide Background</span></label
 									>
 									<input
 										type="number"
@@ -124,10 +124,10 @@ How much to hide background (other notes) when fullscreen is enabled.
 
 How much to show note menus and buttons for a distraction-free experience.
 
-100 is fully visibile, 5 is very hard to see.
+100 is fully visible, 5 is very hard to see.
 
-Be sure you know roughly where to hover over buttons before going hiding too thoroughly."
-										>&#9746; Note Buttons Visibility</label
+Be sure you know roughly where to hover over buttons before hiding too thoroughly."
+										>&#9746; <span data-i18n="optMenuOpacity">Note Buttons Visibility</span></label
 									>
 									<input
 										type="number"
@@ -143,19 +143,79 @@ Be sure you know roughly where to hover over buttons before going hiding too tho
 									<span>%</span>
 								</p>
 
+								<p class="checkbox-option">
+									<label
+										class="info"
+										for="note_tab_title"
+										title="When editing a note, show its title in the browser tab (e.g. 'My Note - Google Keep') so open notes are easy to tell apart across tabs."
+									>
+										<input
+											type="checkbox"
+											id="note_tab_title"
+											name="note_tab_title"
+											checked
+										/>
+										<span data-i18n="optTabTitle">Show open note title in browser tab</span>
+									</label>
+								</p>
+
+								<p class="custom-bg-option">
+									<label
+										class="info"
+										for="custom_bg_url"
+										title="Optional backdrop image shown behind the note when Size is below 100%. Use an HTTPS image URL or upload a local image file."
+										>&#x25a3; <span data-i18n="optCustomBg">Custom Background Image (optional)</span></label
+									>
+									<span class="custom-bg-controls">
+										<input
+											type="url"
+											id="custom_bg_url"
+											name="custom_bg_url"
+											value=""
+											placeholder="https://example.com/wallpaper.jpg"
+											data-i18n-placeholder="optCustomBgPlaceholder"
+											pattern="https://.*"
+										/>
+										<input
+											type="file"
+											id="custom_bg_file"
+											accept="image/*"
+											hidden
+										/>
+										<input
+											type="button"
+											id="custom_bg_upload_btn"
+											value="Upload Image"
+											data-i18n-value="optCustomBgUpload"
+										/>
+										<input
+											type="button"
+											id="custom_bg_clear_btn"
+											value="Clear"
+											data-i18n-value="optCustomBgClear"
+										/>
+									</span>
+									<small class="option-hint" id="custom_bg_status" data-i18n="optCustomBgHint">
+										Shown behind the note when Size is below 100%. Paste an HTTPS image URL or upload a local image.
+									</small>
+								</p>
+
 								<p class="note-buttons">
 									<input
 										type="submit"
 										value="Save & Preview"
+										data-i18n-value="btnSavePreview"
 									/>
 									<input
 										type="reset"
 										value="Reset to Defaults"
+										data-i18n-value="btnResetDefaults"
 									/>
 									<input
 										type="button"
 										value="Close"
 										id="close-button"
+										data-i18n-value="btnClose"
 									/>
 								</p>
 
@@ -163,6 +223,8 @@ Be sure you know roughly where to hover over buttons before going hiding too tho
 									<a
 										href="https://github.com/chrisputnam9/chrome-google-keep-full-screen/blob/master/README.md"
 										target="_blank"
+										rel="noopener noreferrer"
+										data-i18n="linkExtInfoHelp"
 										>Extension Info & Help</a
 									>
 								</p>
@@ -172,10 +234,11 @@ Be sure you know roughly where to hover over buttons before going hiding too tho
 				</div>
 			</div>
 
-			<!-- Backdrop -->>
+			<!-- Backdrop -->
 			<div class="VIpgJd-TUo6Hb-xJ5Hnf XKSfm-L9AdLc-AHe6Kc">&nbsp;</div>
 		</div>
-		<!-- Options Listener -->
+		<!-- i18n & Options Listener -->
+		<script src="/src/shared/i18n.js"></script>
 		<script src="/src/shared/options_handler.js"></script>
 	</body>
 </html>

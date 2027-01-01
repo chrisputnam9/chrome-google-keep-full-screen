@@ -1,0 +1,101 @@
+{
+	"extName": {
+		"message": "Édition plein écran pour Google Keep"
+	},
+	"extShortName": {
+		"message": "FSE pour Keep"
+	},
+	"extDescription": {
+		"message": "Agrandit l'édition des notes Google Keep à toute la fenêtre du navigateur"
+	},
+	"cmdToggleFullscreen": {
+		"message": "Basculer le mode plein écran"
+	},
+	"toggleTooltip": {
+		"message": "Basculer en plein écran"
+	},
+	"menuInfoHelp": {
+		"message": "Infos et aide Plein écran"
+	},
+	"menuOptions": {
+		"message": "Options Plein écran"
+	},
+	"popupSubtitle": {
+		"message": "Extension non officielle pour keep.google.com"
+	},
+	"popupToggleLabel": {
+		"message": "Édition en plein écran"
+	},
+	"statusOn": {
+		"message": "Activé"
+	},
+	"statusOff": {
+		"message": "Désactivé"
+	},
+	"popupHintBefore": {
+		"message": "Ouvrez une note sur keep.google.com pour l'éditer en plein écran. Basculez via l'icône d'agrandissement ou"
+	},
+	"popupOpenKeep": {
+		"message": "Ouvrir Google Keep"
+	},
+	"popupWebOnly": {
+		"message": "Fonctionne sur le site web Google Keep (pas sur l'application hors ligne)."
+	},
+	"linkOptions": {
+		"message": "Options"
+	},
+	"linkHelpInfo": {
+		"message": "Aide et infos"
+	},
+	"linkIssues": {
+		"message": "Problèmes"
+	},
+	"optionsTitle": {
+		"message": "Options - Édition plein écran pour Google Keep"
+	},
+	"optSize": {
+		"message": "Taille"
+	},
+	"optPaddingH": {
+		"message": "Marge horizontale"
+	},
+	"optPaddingV": {
+		"message": "Marge verticale"
+	},
+	"optBackdropOpacity": {
+		"message": "Masquer l'arrière-plan"
+	},
+	"optMenuOpacity": {
+		"message": "Visibilité des boutons"
+	},
+	"optTabTitle": {
+		"message": "Afficher le titre de la note dans l'onglet"
+	},
+	"optCustomBg": {
+		"message": "Image d'arrière-plan personnalisée (optionnel)"
+	},
+	"optCustomBgPlaceholder": {
+		"message": "https://exemple.com/fond.jpg"
+	},
+	"optCustomBgUpload": {
+		"message": "Importer"
+	},
+	"optCustomBgClear": {
+		"message": "Effacer"
+	},
+	"optCustomBgHint": {
+		"message": "Affichée derrière la note lorsque la taille est inférieure à 100 %. Collez une URL HTTPS ou importez une image locale."
+	},
+	"btnSavePreview": {
+		"message": "Enregistrer"
+	},
+	"btnResetDefaults": {
+		"message": "Réinitialiser"
+	},
+	"btnClose": {
+		"message": "Fermer"
+	},
+	"linkExtInfoHelp": {
+		"message": "Informations et aide"
+	}
+}

@@ -1,0 +1,101 @@
+{
+	"extName": {
+		"message": "Vollbild-Bearbeitung für Google Keep"
+	},
+	"extShortName": {
+		"message": "FSE für Keep"
+	},
+	"extDescription": {
+		"message": "Ermöglicht das Bearbeiten von Google Keep-Notizen im gesamten Browserfenster"
+	},
+	"cmdToggleFullscreen": {
+		"message": "Vollbild-Bearbeitung umschalten"
+	},
+	"toggleTooltip": {
+		"message": "Vollbild umschalten"
+	},
+	"menuInfoHelp": {
+		"message": "Vollbild-Infos & Hilfe"
+	},
+	"menuOptions": {
+		"message": "Vollbild-Optionen"
+	},
+	"popupSubtitle": {
+		"message": "Inoffizielle Erweiterung für keep.google.com"
+	},
+	"popupToggleLabel": {
+		"message": "Vollbild-Bearbeitung"
+	},
+	"statusOn": {
+		"message": "Ein"
+	},
+	"statusOff": {
+		"message": "Aus"
+	},
+	"popupHintBefore": {
+		"message": "Öffne eine Notiz auf keep.google.com im Vollbild. Umschalten über das Symbol in der Notiz oder"
+	},
+	"popupOpenKeep": {
+		"message": "Google Keep öffnen"
+	},
+	"popupWebOnly": {
+		"message": "Funktioniert auf der Google Keep-Website (nicht in der Offline-App)."
+	},
+	"linkOptions": {
+		"message": "Optionen"
+	},
+	"linkHelpInfo": {
+		"message": "Hilfe & Infos"
+	},
+	"linkIssues": {
+		"message": "Probleme"
+	},
+	"optionsTitle": {
+		"message": "Optionen - Vollbild-Bearbeitung für Google Keep"
+	},
+	"optSize": {
+		"message": "Größe"
+	},
+	"optPaddingH": {
+		"message": "Horizontaler Abstand"
+	},
+	"optPaddingV": {
+		"message": "Vertikaler Abstand"
+	},
+	"optBackdropOpacity": {
+		"message": "Hintergrund ausblenden"
+	},
+	"optMenuOpacity": {
+		"message": "Sichtbarkeit der Schaltflächen"
+	},
+	"optTabTitle": {
+		"message": "Notiztitel im Browser-Tab anzeigen"
+	},
+	"optCustomBg": {
+		"message": "Eigenes Hintergrundbild (optional)"
+	},
+	"optCustomBgPlaceholder": {
+		"message": "https://beispiel.de/bild.jpg"
+	},
+	"optCustomBgUpload": {
+		"message": "Bild hochladen"
+	},
+	"optCustomBgClear": {
+		"message": "Entfernen"
+	},
+	"optCustomBgHint": {
+		"message": "Wird hinter der Notiz angezeigt, wenn Größe unter 100 % liegt. HTTPS-Bild-URL einfügen oder lokale Datei wählen."
+	},
+	"btnSavePreview": {
+		"message": "Speichern"
+	},
+	"btnResetDefaults": {
+		"message": "Zurücksetzen"
+	},
+	"btnClose": {
+		"message": "Schließen"
+	},
+	"linkExtInfoHelp": {
+		"message": "Erweiterungs-Infos & Hilfe"
+	}
+}

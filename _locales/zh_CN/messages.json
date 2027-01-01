@@ -1,0 +1,101 @@
+{
+	"extName": {
+		"message": "Google Keep 全屏编辑"
+	},
+	"extShortName": {
+		"message": "Keep 全屏"
+	},
+	"extDescription": {
+		"message": "让 Google Keep 记事编辑占满整个浏览器窗口"
+	},
+	"cmdToggleFullscreen": {
+		"message": "切换全屏编辑"
+	},
+	"toggleTooltip": {
+		"message": "切换全屏"
+	},
+	"menuInfoHelp": {
+		"message": "全屏扩展信息与帮助"
+	},
+	"menuOptions": {
+		"message": "全屏扩展选项"
+	},
+	"popupSubtitle": {
+		"message": "keep.google.com 的非官方增强扩展"
+	},
+	"popupToggleLabel": {
+		"message": "全屏编辑记事"
+	},
+	"statusOn": {
+		"message": "已开启"
+	},
+	"statusOff": {
+		"message": "已关闭"
+	},
+	"popupHintBefore": {
+		"message": "在 keep.google.com 打开任意记事即可全屏编辑。点击记事底部展开图标或快捷键随时切换："
+	},
+	"popupOpenKeep": {
+		"message": "打开 Google Keep"
+	},
+	"popupWebOnly": {
+		"message": "仅适用于 Google Keep 网页版（不适用于独立离线应用）。"
+	},
+	"linkOptions": {
+		"message": "选项"
+	},
+	"linkHelpInfo": {
+		"message": "帮助与信息"
+	},
+	"linkIssues": {
+		"message": "反馈问题"
+	},
+	"optionsTitle": {
+		"message": "选项 - Google Keep 全屏编辑"
+	},
+	"optSize": {
+		"message": "大小"
+	},
+	"optPaddingH": {
+		"message": "水平内边距"
+	},
+	"optPaddingV": {
+		"message": "垂直内边距"
+	},
+	"optBackdropOpacity": {
+		"message": "隐藏背景程度"
+	},
+	"optMenuOpacity": {
+		"message": "记事按钮可见度"
+	},
+	"optTabTitle": {
+		"message": "在浏览器标签页显示当前记事标题"
+	},
+	"optCustomBg": {
+		"message": "自定义背景图片（可选）"
+	},
+	"optCustomBgPlaceholder": {
+		"message": "https://example.com/wallpaper.jpg"
+	},
+	"optCustomBgUpload": {
+		"message": "上传图片"
+	},
+	"optCustomBgClear": {
+		"message": "清除"
+	},
+	"optCustomBgHint": {
+		"message": "当大小低于 100% 时显示在记事后方。可输入 HTTPS 图片网址或上传本地图片。"
+	},
+	"btnSavePreview": {
+		"message": "保存并预览"
+	},
+	"btnResetDefaults": {
+		"message": "恢复默认"
+	},
+	"btnClose": {
+		"message": "关闭"
+	},
+	"linkExtInfoHelp": {
+		"message": "扩展信息与帮助"
+	}
+}
