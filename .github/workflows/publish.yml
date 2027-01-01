@@ -15,6 +15,7 @@ on:
           - draft
           - publish
           - beta
+          - check-only
           - package-only
       create_github_release:
         description: "Create a GitHub Release with Chrome/Edge/Firefox zips"
@@ -23,6 +24,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   release:
@@ -75,24 +77,32 @@ jobs:
               --generate-notes
           fi
 
+      - name: Authenticate to Google Cloud (OIDC Service Account)
+        id: gcp-auth
+        if: github.ref_type == 'tag' || inputs.target != 'package-only'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER || 'projects/961198167511/locations/global/workloadIdentityPools/github-actions/providers/github' }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT || 'cws-publisher@putnam-chrome-extensions.iam.gserviceaccount.com' }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+
       - name: Publish to Chrome Web Store (API v2)
         if: github.ref_type == 'tag' || inputs.target != 'package-only'
         env:
-          CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
-          CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
-          CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
-          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
-          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
-          CHROME_BETA_EXTENSION_ID: ${{ secrets.CHROME_BETA_EXTENSION_ID }}
+          CHROME_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
+          CHROME_BETA_EXTENSION_ID: ${{ vars.CHROME_BETA_EXTENSION_ID }}
         run: |
-          if [[ -z "${CHROME_CLIENT_ID}" || -z "${CHROME_CLIENT_SECRET}" || -z "${CHROME_REFRESH_TOKEN}" ]]; then
-            echo "::warning::Chrome Web Store OAuth secrets are not configured yet; skipping CWS upload. See publish/PUBLISHING.md."
-            exit 0
-          fi
-
           TARGET="${{ inputs.target }}"
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             TARGET="publish"
+          fi
+
+          if [[ "${TARGET}" == "check-only" ]]; then
+            python3 publish/publish_cws.py --check-only
+            exit 0
           fi
 
           ARGS=(--zip "${{ steps.build.outputs.chrome_zip }}")

@@ -147,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    access_token = os.environ.get("CHROME_ACCESS_TOKEN", "").strip()
     client_id = os.environ.get("CHROME_CLIENT_ID", "").strip()
     client_secret = os.environ.get("CHROME_CLIENT_SECRET", "").strip()
     refresh_token = os.environ.get("CHROME_REFRESH_TOKEN", "").strip()
@@ -160,21 +161,27 @@ def main(argv: list[str] | None = None) -> int:
     env_ext = os.environ.get("CHROME_BETA_EXTENSION_ID" if args.beta else "CHROME_EXTENSION_ID", "").strip()
     extension_id = (args.extension_id or env_ext or default_ext).strip()
 
-    missing = [
-        name
-        for name, val in [
-            ("CHROME_CLIENT_ID", client_id),
-            ("CHROME_CLIENT_SECRET", client_secret),
-            ("CHROME_REFRESH_TOKEN", refresh_token),
+    if access_token:
+        token = access_token
+    else:
+        missing = [
+            name
+            for name, val in [
+                ("CHROME_CLIENT_ID", client_id),
+                ("CHROME_CLIENT_SECRET", client_secret),
+                ("CHROME_REFRESH_TOKEN", refresh_token),
+            ]
+            if not val
         ]
-        if not val
-    ]
-    if missing:
-        print(f"ERROR: Missing required environment variable(s): {', '.join(missing)}", file=sys.stderr)
-        print("See publish/PUBLISHING.md for one-time Chrome Web Store API v2 setup.", file=sys.stderr)
-        return 2
+        if missing:
+            print(
+                f"ERROR: Set CHROME_ACCESS_TOKEN (Service Account / OIDC) or OAuth vars ({', '.join(missing)}).",
+                file=sys.stderr,
+            )
+            print("See publish/PUBLISHING.md for Chrome Web Store API v2 setup.", file=sys.stderr)
+            return 2
 
-    token = get_access_token(client_id, client_secret, refresh_token)
+        token = get_access_token(client_id, client_secret, refresh_token)
 
     if args.check_only:
         status = fetch_status(token, publisher_id, extension_id)

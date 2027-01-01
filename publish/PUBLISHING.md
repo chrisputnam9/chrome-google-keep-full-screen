@@ -9,32 +9,32 @@ This repo uses three GitHub Actions workflows with zero third-party publish acti
   - Creates (or updates) a GitHub Release with all 3 browser zips attached.
   - Uploads (and optionally publishes) the Chrome zip via **Chrome Web Store API v2** (`publish/publish_cws.py`).
 
-## One-Time Chrome Web Store API v2 Setup
+## One-Time Chrome Web Store API v2 Setup (Service Account + GitHub OIDC)
 
-Your Publisher ID and Extension IDs are already defaulted in `publish/publish_cws.py`:
-- Publisher ID: `5205344e-c7ba-433c-a770-beaa131b98e0` (override with `CHROME_PUBLISHER_ID` if ever changed)
+Zero static secrets or refresh tokens are stored in GitHub. GitHub Actions authenticates to Google Cloud via **OIDC Workload Identity Federation** (`google-github-actions/auth@v2`) and mints a short-lived Bearer token scoped to `https://www.googleapis.com/auth/chromewebstore`.
+
+Defaults configured in `publish/publish_cws.py` and `.github/workflows/publish.yml`:
+- Publisher ID: `5205344e-c7ba-433c-a770-beaa131b98e0`
 - Production Extension ID: `kcfmkpjpemonceecfpgamaahlkfpjhdk`
 - Beta Extension ID: `dohfmmgobmpcdphilnikejmefkhbmmdp`
+- GCP Project: `putnam-chrome-extensions` (`961198167511`)
+- Service Account: `cws-publisher@putnam-chrome-extensions.iam.gserviceaccount.com`
+- WIF Provider: `projects/961198167511/locations/global/workloadIdentityPools/github-actions/providers/github` (bound only to `chrisputnam9/chrome-google-keep-full-screen`)
 
-You only need **3 GitHub Actions OAuth secrets**:
+One-time link in Chrome Web Store:
+1. Open the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole/).
+2. Go to **Account** -> **Service Account** (CWS allows 1 service account per publisher).
+3. Add `cws-publisher@putnam-chrome-extensions.iam.gserviceaccount.com` and save.
 
-1. **Enable the API in Google Cloud Console:**
-   - Open [Google Cloud Console](https://console.cloud.google.com/) and select/create a personal project.
-   - Enable **Chrome Web Store API**.
-   - Under **OAuth consent screen**, set Publishing status to **In production** (if left in Testing, Google expires refresh tokens after 7 days).
-   - Under **Credentials**, create an **OAuth client ID** (Application type: **Web application**) and add `https://developers.google.com/oauthplayground` as an Authorized redirect URI.
-   - Copy the **Client ID** and **Client Secret**.
-2. **Generate a Refresh Token:**
-   - Open [OAuth 2.0 Playground](https://developers.google.com/oauthplayground/).
-   - Click the gear icon (top right), check **Use your own OAuth credentials**, and enter your Client ID and Client Secret.
-   - Enter scope `https://www.googleapis.com/auth/chromewebstore`, click **Authorize APIs**, and sign in with the Google account that owns the Chrome Web Store listing.
-   - Click **Exchange authorization code for tokens** and copy the **Refresh token**.
-3. **Save the 3 secrets to GitHub** (Settings -> Secrets and variables -> Actions, or via CLI):
-   ```bash
-   gh secret set CHROME_CLIENT_ID --repo chrisputnam9/chrome-google-keep-full-screen
-   gh secret set CHROME_CLIENT_SECRET --repo chrisputnam9/chrome-google-keep-full-screen
-   gh secret set CHROME_REFRESH_TOKEN --repo chrisputnam9/chrome-google-keep-full-screen
-   ```
+Local CLI verification (using `gcloud` service account impersonation):
+```bash
+CHROME_ACCESS_TOKEN="$(gcloud auth print-access-token \
+  --impersonate-service-account=cws-publisher@putnam-chrome-extensions.iam.gserviceaccount.com \
+  --scopes=https://www.googleapis.com/auth/chromewebstore)" \
+  python3 publish/publish_cws.py --check-only
+```
+
+(`publish_cws.py` also still accepts legacy `CHROME_CLIENT_ID` / `CHROME_CLIENT_SECRET` / `CHROME_REFRESH_TOKEN` env vars if `CHROME_ACCESS_TOKEN` is unset.)
 
 ## How to Release a New Version
 
