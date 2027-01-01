@@ -34,7 +34,7 @@ Submit it here: https://cmp.onl/tngy
 Source Code:
 https://github.com/chrisputnam9/chrome-google-keep-full-screen
 
-Thanks to all who have contributed reviews, suggestions, bug reports, etc. Special thanks to @MartinLichtblau, @tbrodbeck, @JnLlnd, @dylankenneally, @Paliec, @macdonaldster, @kellerbeing, @Palivec
+Thanks to all who have contributed reviews, suggestions, and bug reports!
 
 Developer sustenance funding ($ support) is welcome
  * https://ko-fi.com/chrisputnam9
