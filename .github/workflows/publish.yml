@@ -51,10 +51,16 @@ jobs:
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             EXPECT_FLAG="--expect-version ${GITHUB_REF_NAME}"
           fi
-          python3 publish/build.py --out-dir dist ${EXPECT_FLAG}
+          BETA_FLAG=""
+          ZIP_SUFFIX=""
+          if [[ "${GITHUB_REF_TYPE}" != "tag" && "${{ inputs.target }}" == "beta" ]]; then
+            BETA_FLAG="--beta"
+            ZIP_SUFFIX="-beta"
+          fi
+          python3 publish/build.py --out-dir dist ${EXPECT_FLAG} ${BETA_FLAG}
           VERSION="$(python3 -c 'import json; print(json.load(open("publish/manifest-chrome.json"))["version"])')"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "chrome_zip=dist/chrome-google-keep-full-screen-${VERSION}-chrome.zip" >> "$GITHUB_OUTPUT"
+          echo "chrome_zip=dist/chrome-google-keep-full-screen-${VERSION}-chrome${ZIP_SUFFIX}.zip" >> "$GITHUB_OUTPUT"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

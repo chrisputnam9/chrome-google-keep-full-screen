@@ -47,9 +47,11 @@ const KEEP_FIXTURE_HTML = `<!doctype html>
 </html>`.replace('class="VIpgJd-TUo6Hb-xJ5Hnf.XKSfm-L9AdLc-AHe6Kc"', 'class="VIpgJd-TUo6Hb-xJ5Hnf XKSfm-L9AdLc-AHe6Kc"');
 
 async function mountDirectLinkNote(page, titleText = "Grocery List") {
-	// Matches live Dec 2026 Google Keep DOM: .IZ65Hb-yePe5c and .r4nke-YPqjbf are gone;
-	// toolbar uses [role="toolbar"] with multiple aria-haspopup="true" buttons BEFORE More,
-	// and title uses .IZ65Hb-r4nke-haAclf [role="textbox"].
+	// Matches live Dec 2026 Google Keep DOM:
+	// - .IZ65Hb-yePe5c and .r4nke-YPqjbf are gone
+	// - A HIDDEN rich-text formatting [role="toolbar"] sits INSIDE .IZ65Hb-s2gQvd (regression trap!)
+	// - The real visible bottom bar is a sibling of .IZ65Hb-s2gQvd with multiple
+	//   aria-haspopup="true" buttons BEFORE More, and title uses .IZ65Hb-r4nke-haAclf [role="textbox"].
 	await page.evaluate((title) => {
 		const container = document.createElement("div");
 		container.className = "IZ65Hb-n0tgWb IZ65Hb-QQhtn";
@@ -63,6 +65,10 @@ async function mountDirectLinkNote(page, titleText = "Grocery List") {
 						<div role="textbox" contenteditable="true">Organic apples and spinach</div>
 					</div>
 					<div class="IZ65Hb-jfdpUb-fmcmS">Edited Mar 27, 2022</div>
+					<div role="toolbar" class="hidden-formatting-bar" style="display:none;">
+						<div role="button" aria-label="Bold">B</div>
+						<div role="button" aria-label="Italic">I</div>
+					</div>
 				</div>
 				<div class="NEW-KEEP-BAR-2026" style="display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 12px;border-top:1px solid #e0e0e0;background:#fff;">
 					<div role="toolbar" style="display:flex;gap:8px;align-items:center;">

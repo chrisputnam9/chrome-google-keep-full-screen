@@ -464,43 +464,91 @@ const Note = function (el, elContainer) {
 	};
 
 	inst.find_toolbar_bar = function () {
+		const isInsideContent = (node) =>
+			Boolean(node && node.closest && node.closest(main.SELECTOR_NOTE_CONTENT));
+		const isVisible = (node) => {
+			if (!node) {
+				return false;
+			}
+			try {
+				const style = getComputedStyle(node);
+				return style.display !== "none" && style.visibility !== "hidden";
+			} catch (e) {
+				return true;
+			}
+		};
+
 		const roots = [inst.el, inst.elContainer].filter(Boolean);
+
+		// 1. Legacy toolbar class (if present and outside note content)
 		for (const root of roots) {
 			const legacy = root.querySelector(main.SELECTOR_OPEN_NOTE_TOOLBAR);
-			if (legacy) {
+			if (legacy && !isInsideContent(legacy)) {
 				legacy.classList.add("gkfs-toolbar");
 				return legacy;
 			}
 		}
 
-		let seed = null;
-		let hostRoot = inst.el;
+		// 2. Direct non-content children of .IZ65Hb-TBnied / open note container.
+		// Google Keep renders a hidden rich-text formatting [role="toolbar"] inside
+		// .IZ65Hb-s2gQvd; searching only outside .IZ65Hb-s2gQvd guarantees we target
+		// the real bottom note action bar holding the "More" button.
+		let fallbackBar = null;
 		for (const root of roots) {
-			const roleToolbar = root.querySelector('[role="toolbar"]');
-			const moreBtn = inst.find_more_button(root);
-			const candidate = roleToolbar || (moreBtn && moreBtn.parentElement);
-			if (candidate) {
-				seed = candidate;
-				hostRoot = root;
-				break;
+			const siblings = Array.from(root.children || []).filter(
+				(child) =>
+					!(child.matches && child.matches(main.SELECTOR_NOTE_CONTENT)) &&
+					!child.querySelector(main.SELECTOR_NOTE_CONTENT)
+			);
+
+			for (const bar of siblings) {
+				const moreBtn = inst.find_more_button(bar);
+				if (moreBtn) {
+					if (isVisible(bar) && isVisible(moreBtn)) {
+						bar.classList.add("gkfs-toolbar");
+						return bar;
+					}
+					if (!fallbackBar) {
+						fallbackBar = bar;
+					}
+				}
+			}
+
+			for (const bar of siblings) {
+				if (bar.querySelector('[role="toolbar"]') && isVisible(bar)) {
+					bar.classList.add("gkfs-toolbar");
+					return bar;
+				}
 			}
 		}
-		if (!seed) {
-			return null;
+
+		if (fallbackBar) {
+			fallbackBar.classList.add("gkfs-toolbar");
+			return fallbackBar;
 		}
 
-		// Walk up to the direct child of .IZ65Hb-TBnied (the full bottom bar row)
-		let bar = seed;
-		while (bar.parentElement && bar.parentElement !== hostRoot) {
-			const parent = bar.parentElement;
-			if (parent.matches && parent.matches(main.SELECTOR_NOTE_CONTENT)) {
-				break;
+		// 3. Last-resort fallback: find visible More button anywhere outside .IZ65Hb-s2gQvd
+		for (const root of roots) {
+			const candidates = Array.from(
+				root.querySelectorAll('[role="button"][aria-label="More"], .xl07Ob[role="button"]')
+			).filter((btn) => !isInsideContent(btn));
+			const moreBtn = candidates.find(isVisible) || candidates[0];
+			if (moreBtn) {
+				let bar = moreBtn.parentElement;
+				while (bar && bar.parentElement && bar.parentElement !== root) {
+					if (bar.parentElement.matches && bar.parentElement.matches(main.SELECTOR_NOTE_CONTENT)) {
+						break;
+					}
+					bar = bar.parentElement;
+				}
+				if (bar) {
+					bar.classList.add("gkfs-toolbar");
+					return bar;
+				}
 			}
-			bar = parent;
 		}
 
-		bar.classList.add("gkfs-toolbar");
-		return bar;
+		return null;
 	};
 
 	inst.ensure_toggle_button = function () {

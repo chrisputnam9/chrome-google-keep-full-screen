@@ -129,16 +129,31 @@ def _iter_package_files():
                     yield child, child.relative_to(ROOT).as_posix()
 
 
-def build_zips(out_dir: pathlib.Path, version: str) -> list[pathlib.Path]:
+def _beta_locale_bytes(src_path: pathlib.Path) -> bytes:
+    data = json.loads(src_path.read_text(encoding="utf-8"))
+    for key in ("extName", "extShortName"):
+        entry = data.get(key)
+        if isinstance(entry, dict) and isinstance(entry.get("message"), str):
+            msg = entry["message"]
+            if not msg.startswith("[BETA] "):
+                entry["message"] = f"[BETA] {msg}"
+    return (json.dumps(data, ensure_ascii=False, indent="\t") + "\n").encode("utf-8")
+
+
+def build_zips(out_dir: pathlib.Path, version: str, *, beta: bool = False) -> list[pathlib.Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     built: list[pathlib.Path] = []
+    suffix = "-beta" if beta else ""
 
     for browser, mf_path in TARGETS:
-        zip_path = out_dir / f"{REPO_NAME}-{version}-{browser}.zip"
+        zip_path = out_dir / f"{REPO_NAME}-{version}-{browser}{suffix}.zip"
         with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             zf.write(mf_path, "manifest.json")
             for src_path, arcname in _iter_package_files():
-                zf.write(src_path, arcname)
+                if beta and arcname.startswith("_locales/") and arcname.endswith("/messages.json"):
+                    zf.writestr(arcname, _beta_locale_bytes(src_path))
+                else:
+                    zf.write(src_path, arcname)
 
         with zipfile.ZipFile(zip_path, "r") as zf:
             names = set(zf.namelist())
@@ -146,6 +161,9 @@ def build_zips(out_dir: pathlib.Path, version: str) -> list[pathlib.Path]:
             assert not any(n.startswith((".git", "publish/", ".github/")) for n in names)
             packed_mf = json.loads(zf.read("manifest.json").decode("utf-8"))
             assert packed_mf["version"] == version
+            if beta:
+                en_msg = json.loads(zf.read("_locales/en/messages.json").decode("utf-8"))
+                assert en_msg["extName"]["message"].startswith("[BETA] ")
 
         print(f"Built {zip_path} ({zip_path.stat().st_size} bytes, {len(names)} files)")
         built.append(zip_path)
@@ -157,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate and package extension zips.")
     parser.add_argument("--out-dir", default=str(ROOT / "dist"), help="Output directory for zips")
     parser.add_argument("--verify-only", action="store_true", help="Only validate; do not build zips")
+    parser.add_argument("--beta", action="store_true", help="Prefix [BETA] onto localized extension titles")
     parser.add_argument("--expect-version", default=None, help="Fail if manifest version differs (e.g. 1.5.0)")
     args = parser.parse_args(argv)
 
@@ -169,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"Validation passed (version {version}).")
     if not args.verify_only:
-        build_zips(pathlib.Path(args.out_dir), version)
+        build_zips(pathlib.Path(args.out_dir), version, beta=args.beta)
     return 0
 
 
