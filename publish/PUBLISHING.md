@@ -36,15 +36,42 @@ CHROME_ACCESS_TOKEN="$(gcloud auth print-access-token \
 
 (`publish_cws.py` also still accepts legacy `CHROME_CLIENT_ID` / `CHROME_CLIENT_SECRET` / `CHROME_REFRESH_TOKEN` env vars if `CHROME_ACCESS_TOKEN` is unset.)
 
+## One-Time Microsoft Edge Add-ons API v1.1 Setup
+
+`publish/publish_edge.py` uses Microsoft Edge Add-ons REST API v1.1 (stdlib Python only):
+
+1. Open [Microsoft Partner Center - Publish API](https://partner.microsoft.com/en-us/dashboard/microsoftedge/publishapi).
+2. Click **Create API credentials** -> copy **Client ID** and **API Key**.
+3. Open your extension in Partner Center -> **Extension overview** -> copy **Product ID** (GUID).
+4. Save the 3 GitHub Actions secrets:
+   ```bash
+   gh secret set EDGE_PRODUCT_ID --repo chrisputnam9/chrome-google-keep-full-screen
+   gh secret set EDGE_CLIENT_ID --repo chrisputnam9/chrome-google-keep-full-screen
+   gh secret set EDGE_API_KEY --repo chrisputnam9/chrome-google-keep-full-screen
+   ```
+5. Verify via **Actions -> Publish Extension -> Run workflow** with `target = check-only`, `stores = edge`.
+
+## One-Time Firefox Add-ons (AMO API v5) Setup
+
+`publish/publish_firefox.py` signs short-lived HS256 JWTs with Python stdlib only and defaults to Gecko ID `{587c2160-ca1c-4546-9bee-853e2b44c13d}`:
+
+1. Open [Mozilla Add-ons Developer Hub - API Keys](https://addons.mozilla.org/en-US/developers/addon/api/key/).
+2. Generate (or copy existing) **JWT issuer** (`user:...`) and **JWT secret**.
+3. Save the 2 GitHub Actions secrets:
+   ```bash
+   gh secret set AMO_JWT_ISSUER --repo chrisputnam9/chrome-google-keep-full-screen
+   gh secret set AMO_JWT_SECRET --repo chrisputnam9/chrome-google-keep-full-screen
+   ```
+4. Verify via **Actions -> Publish Extension -> Run workflow** with `target = check-only`, `stores = firefox`.
+
 ## How to Release a New Version
 
 1. Bump `"version"` in `publish/manifest-chrome.json`, `publish/manifest-edge.json`, and `publish/manifest-firefox.json` (plus `README.md`) and merge to `master`.
-2. Optional dry run: run **Actions -> Publish Extension -> Run workflow** with `target = draft` (uploads to CWS without submitting for review) or `target = beta`.
-3. Ship:
+2. Optional dry run: run **Actions -> Publish Extension -> Run workflow** with `target = beta` (prefixes `[BETA] ` onto titles automatically) or `target = draft` / `check-only` per store (`all`, `chrome`, `edge`, `firefox`).
+3. Ship to GitHub Release + Chrome + Edge + Firefox in one tag:
    ```bash
    git checkout master && git pull
-   git tag v1.5.0
-   git push origin v1.5.0
+   git tag v1.5.2
+   git push origin v1.5.2
    ```
-   This builds all 3 zips, publishes the GitHub Release, and uploads + submits the Chrome package to Chrome Web Store.
-4. Grab the Edge and Firefox zips from the GitHub Release page (or Actions artifacts) to upload to Edge Add-ons and Firefox AMO.
+   (Stores whose secrets are not yet configured are skipped cleanly with a notice.)

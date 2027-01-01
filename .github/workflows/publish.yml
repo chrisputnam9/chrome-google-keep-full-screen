@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Chrome Web Store action"
+        description: "Store publish action"
         type: choice
         required: true
         default: draft
@@ -17,6 +17,16 @@ on:
           - beta
           - check-only
           - package-only
+      stores:
+        description: "Which browser store(s) to target"
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - chrome
+          - edge
+          - firefox
       create_github_release:
         description: "Create a GitHub Release with Chrome/Edge/Firefox zips"
         type: boolean
@@ -61,6 +71,8 @@ jobs:
           VERSION="$(python3 -c 'import json; print(json.load(open("publish/manifest-chrome.json"))["version"])')"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "chrome_zip=dist/chrome-google-keep-full-screen-${VERSION}-chrome${ZIP_SUFFIX}.zip" >> "$GITHUB_OUTPUT"
+          echo "edge_zip=dist/chrome-google-keep-full-screen-${VERSION}-edge${ZIP_SUFFIX}.zip" >> "$GITHUB_OUTPUT"
+          echo "firefox_zip=dist/chrome-google-keep-full-screen-${VERSION}-firefox${ZIP_SUFFIX}.zip" >> "$GITHUB_OUTPUT"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -85,7 +97,7 @@ jobs:
 
       - name: Authenticate to Google Cloud (OIDC Service Account)
         id: gcp-auth
-        if: github.ref_type == 'tag' || inputs.target != 'package-only'
+        if: github.ref_type == 'tag' || (inputs.target != 'package-only' && (inputs.stores == 'all' || inputs.stores == 'chrome'))
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER || 'projects/961198167511/locations/global/workloadIdentityPools/github-actions/providers/github' }}
@@ -94,7 +106,7 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/chromewebstore
 
       - name: Publish to Chrome Web Store (API v2)
-        if: github.ref_type == 'tag' || inputs.target != 'package-only'
+        if: github.ref_type == 'tag' || (inputs.target != 'package-only' && (inputs.stores == 'all' || inputs.stores == 'chrome'))
         env:
           CHROME_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
           CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
@@ -119,3 +131,69 @@ jobs:
           fi
 
           python3 publish/publish_cws.py "${ARGS[@]}"
+
+      - name: Publish to Microsoft Edge Add-ons (API v1.1)
+        if: github.ref_type == 'tag' || (inputs.target != 'package-only' && inputs.target != 'beta' && (inputs.stores == 'all' || inputs.stores == 'edge'))
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: |
+          if [[ -z "${EDGE_PRODUCT_ID}" || -z "${EDGE_CLIENT_ID}" || -z "${EDGE_API_KEY}" ]]; then
+            if [[ "${{ inputs.stores }}" == "edge" ]]; then
+              echo "::error::Missing EDGE_PRODUCT_ID, EDGE_CLIENT_ID, or EDGE_API_KEY secrets. See publish/PUBLISHING.md."
+              exit 1
+            fi
+            echo "::notice::Edge Add-ons API secrets not configured yet; skipping Edge publish. See publish/PUBLISHING.md."
+            exit 0
+          fi
+
+          TARGET="${{ inputs.target }}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TARGET="publish"
+          fi
+
+          if [[ "${TARGET}" == "check-only" ]]; then
+            python3 publish/publish_edge.py --check-only
+            exit 0
+          fi
+
+          ARGS=(--zip "${{ steps.build.outputs.edge_zip }}" --notes "Release v${{ steps.build.outputs.version }}")
+          if [[ "${TARGET}" == "publish" ]]; then
+            ARGS+=(--publish)
+          fi
+
+          python3 publish/publish_edge.py "${ARGS[@]}"
+
+      - name: Publish to Firefox Add-ons (AMO API v5)
+        if: github.ref_type == 'tag' || (inputs.target != 'package-only' && inputs.target != 'beta' && (inputs.stores == 'all' || inputs.stores == 'firefox'))
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          AMO_ADDON_ID: ${{ vars.AMO_ADDON_ID }}
+        run: |
+          if [[ -z "${AMO_JWT_ISSUER}" || -z "${AMO_JWT_SECRET}" ]]; then
+            if [[ "${{ inputs.stores }}" == "firefox" ]]; then
+              echo "::error::Missing AMO_JWT_ISSUER or AMO_JWT_SECRET secrets. See publish/PUBLISHING.md."
+              exit 1
+            fi
+            echo "::notice::Firefox AMO API secrets not configured yet; skipping Firefox publish. See publish/PUBLISHING.md."
+            exit 0
+          fi
+
+          TARGET="${{ inputs.target }}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TARGET="publish"
+          fi
+
+          if [[ "${TARGET}" == "check-only" ]]; then
+            python3 publish/publish_firefox.py --check-only
+            exit 0
+          fi
+
+          ARGS=(--zip "${{ steps.build.outputs.firefox_zip }}" --release-notes "Release v${{ steps.build.outputs.version }} - see https://github.com/chrisputnam9/chrome-google-keep-full-screen/releases/tag/v${{ steps.build.outputs.version }}")
+          if [[ "${TARGET}" == "draft" ]]; then
+            ARGS+=(--upload-only)
+          fi
+
+          python3 publish/publish_firefox.py "${ARGS[@]}"
