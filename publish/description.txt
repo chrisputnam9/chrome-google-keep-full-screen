@@ -1,41 +1,11 @@
-VERSION 1.5.0
----------------------------------------------------------------------------------------------------
- * Allows Google Keep note editing to use the full browser window.
- * Allows toggling full screen on and off from the toolbar popup, the icon added to each note, or keyboard shortcut (Ctrl+Shift+F / Cmd+Shift+F).
- * Remembers full screen status across sessions and supports Dark Mode.
- * Options page to customize size, horizontal/vertical padding, backdrop opacity, button visibility, tab titles, and custom background images.
- * 🆕 Toolbar icon popup to toggle full-screen editing, jump to keep.google.com, and open Options / Help
- * 🆕 Show the open note's title in the browser tab (configurable in Options)
- * 🆕 Custom background image behind the note (HTTPS URL or local upload)
- * 🆕 Localized UI in 8 languages (EN, ES, FR, DE, PT-BR, RU, JA, ZH-CN)
- * 🆕 Native Material-style tooltip on the full-screen toggle button
- * 🆕 Restored note "Edited ..." date visibility and full-height clickable note editing area
- * 🆕 Fixed direct note links (#LIST/..., #NOTE/...) and added ?fullscreen URL parameter support
+Full Screen Editing for Google Keep Notes expands open notes at keep.google.com to fill your browser window for distraction-free writing.
 
-View Demo Here: https://cmp.onl/tjqC
+Features:
+- Expand any Google Keep note to full-screen automatically, or toggle anytime from the note toolbar, the browser toolbar popup, or a keyboard shortcut.
+- Remembers your full-screen preference across sessions and supports Light & Dark Mode.
+- Customizable Options: note size, horizontal & vertical padding, backdrop opacity, button visibility, browser tab note titles, and optional custom background images.
+- Localized UI in 8 languages.
 
-WARNINGS & IMPORTANT NOTES
- * **Use this extension at your own risk.** It shouldn't cause problems, but I can't make any guarantees. It's wise to keep critical notes backed up (https://support.google.com/keep/answer/10017039?hl=en).
- * **This extension only works with the website version** of Google Keep (https://keep.google.com) - it won't work with the standalone offline app version.
- * This is an unofficial add-on for Google Keep. Click the extension toolbar icon anytime to toggle full-screen mode, open keep.google.com, or adjust Options.
-
-INSTRUCTIONS
- * Full-screen is enabled by default when you first install the extension.
- * Use the full-screen icon at the bottom of the note, the toolbar popup, or the keyboard shortcut (customizable at chrome://extensions/shortcuts) to toggle full-screen on and off.
- * Your selection is remembered between notes and sessions.
- * Open Options from the toolbar popup, a note menu, or the browser extensions page to customize behavior.
-
-Like the Extension?
-Rate or review it here to help others find it: https://cmp.onl/tnEd
-
-Found a bug? Have a suggestion?
-Submit it here: https://cmp.onl/tngy
-
-Source Code:
-https://github.com/chrisputnam9/chrome-google-keep-full-screen
-
-Thanks to all who have contributed reviews, suggestions, and bug reports!
-
-Developer sustenance funding ($ support) is welcome
- * https://ko-fi.com/chrisputnam9
- * https://github.com/sponsors/chrisputnam9
+Notes:
+- Unofficial add-on for the web version of Google Keep (https://keep.google.com).
+- Full release notes, instructions, and source code: https://github.com/chrisputnam9/chrome-google-keep-full-screen

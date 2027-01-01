@@ -97,5 +97,29 @@
 	},
 	"linkExtInfoHelp": {
 		"message": "Informations et aide"
+	},
+	"popupHint": {
+		"message": "Ouvrez une note sur keep.google.com en plein écran ou utilisez l'icône dans la barre d'outils de la note."
+	},
+	"popupShortcutLabel": {
+		"message": "Raccourci :"
+	},
+	"shortcutNotSet": {
+		"message": "Non défini"
+	},
+	"popupShortcutSet": {
+		"message": "Définir"
+	},
+	"popupShortcutChange": {
+		"message": "Modifier"
+	},
+	"optShortcut": {
+		"message": "Raccourci clavier"
+	},
+	"optShortcutConfigure": {
+		"message": "Définir / modifier le raccourci"
+	},
+	"optShortcutHint": {
+		"message": "Ouvre chrome://extensions/shortcuts pour définir ou modifier le raccourci clavier."
 	}
 }

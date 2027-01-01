@@ -4,7 +4,7 @@
 	"short_name": "__MSG_extShortName__",
 	"description": "__MSG_extDescription__",
 	"homepage_url": "https://github.com/chrisputnam9/chrome-google-keep-full-screen",
-	"version": "1.5.0",
+	"version": "1.5.1",
 	"icons": {
 		"16": "images/icon16.png",
 		"48": "images/icon48.png",

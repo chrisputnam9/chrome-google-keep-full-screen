@@ -97,5 +97,29 @@
 	},
 	"linkExtInfoHelp": {
 		"message": "Informações e ajuda da extensão"
+	},
+	"popupHint": {
+		"message": "Abra qualquer nota em keep.google.com para editar em tela cheia ou use o ícone na barra da nota."
+	},
+	"popupShortcutLabel": {
+		"message": "Atalho:"
+	},
+	"shortcutNotSet": {
+		"message": "Não definido"
+	},
+	"popupShortcutSet": {
+		"message": "Definir atalho"
+	},
+	"popupShortcutChange": {
+		"message": "Alterar"
+	},
+	"optShortcut": {
+		"message": "Atalho de teclado"
+	},
+	"optShortcutConfigure": {
+		"message": "Definir / alterar atalho"
+	},
+	"optShortcutHint": {
+		"message": "Abre chrome://extensions/shortcuts para definir ou alterar o atalho."
 	}
 }

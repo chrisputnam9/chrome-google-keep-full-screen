@@ -48,7 +48,8 @@ const KEEP_FIXTURE_HTML = `<!doctype html>
 
 async function mountDirectLinkNote(page, titleText = "Grocery List") {
 	// Matches live Dec 2026 Google Keep DOM: .IZ65Hb-yePe5c and .r4nke-YPqjbf are gone;
-	// toolbar uses [role="toolbar"] + [role="button"][aria-label="More"] and title uses [role="textbox"].
+	// toolbar uses [role="toolbar"] with multiple aria-haspopup="true" buttons BEFORE More,
+	// and title uses .IZ65Hb-r4nke-haAclf [role="textbox"].
 	await page.evaluate((title) => {
 		const container = document.createElement("div");
 		container.className = "IZ65Hb-n0tgWb IZ65Hb-QQhtn";
@@ -65,6 +66,11 @@ async function mountDirectLinkNote(page, titleText = "Grocery List") {
 				</div>
 				<div class="NEW-KEEP-BAR-2026" style="display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 12px;border-top:1px solid #e0e0e0;background:#fff;">
 					<div role="toolbar" style="display:flex;gap:8px;align-items:center;">
+						<div role="button" aria-haspopup="true" aria-label="Background options" style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;">🎨</div>
+						<div role="button" aria-haspopup="true" aria-label="Remind me" style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;">🔔</div>
+						<div role="button" aria-label="Collaborator" style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;">👤</div>
+						<div role="button" aria-label="Add image" style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;">🖼</div>
+						<div role="button" aria-label="Archive" style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;">📥</div>
 						<div role="button" aria-haspopup="true" aria-label="More" style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;">⋮</div>
 					</div>
 					<div role="button">Close</div>
@@ -108,48 +114,39 @@ async function runMainTests() {
 		extDir,
 	]);
 
-	const { context, extId } = await launchWithExtension(extDir, profileDir);
+	const { context, sw, extId } = await launchWithExtension(extDir, profileDir);
 	const consoleErrors = [];
 
 	try {
 		console.log(`Loaded unpacked extension in Chromium: chrome-extension://${extId}/`);
 
-		// 1. Test real Popup page
+		// 1. Test real Popup page (incl. dynamic chrome.commands shortcut + chrome://extensions/shortcuts link)
 		const popupPage = await context.newPage();
-		await popupPage.setViewportSize({ width: 340, height: 320 });
+		await popupPage.setViewportSize({ width: 340, height: 350 });
 		popupPage.on("pageerror", (e) => consoleErrors.push(`popup: ${e.message}`));
 		await popupPage.goto(`chrome-extension://${extId}/src/popup/index.html`, { waitUntil: "domcontentloaded" });
+		await popupPage.waitForTimeout(200);
 
 		const h1Text = (await popupPage.locator("h1").textContent()).trim();
 		assert.strictEqual(h1Text, "Full Screen Editing for Google Keep Notes", `Unexpected popup heading: ${h1Text}`);
 		assert.strictEqual(await popupPage.locator("#toggle-fullscreen").isChecked(), true);
 		assert.strictEqual((await popupPage.locator("#toggle-status").textContent()).trim(), "On");
 		assert.strictEqual(await popupPage.locator("a.btn-primary").getAttribute("href"), "https://keep.google.com/");
-		await popupPage.screenshot({ path: path.join(SHOT_DIR, "shot-popup.png") });
-		console.log("  [OK] Popup renders with unified branding, toggle=On, Open Keep link");
-
-		// 2. Test real Options page (including #48 custom background image & tab title checkbox)
-		const optPage = await context.newPage();
-		optPage.on("pageerror", (e) => consoleErrors.push(`options: ${e.message}`));
-		await optPage.goto(`chrome-extension://${extId}/src/options/index.html`, { waitUntil: "domcontentloaded" });
-		assert.strictEqual(await optPage.locator("#note_tab_title").isChecked(), true);
-		await optPage.fill("#note_size", "88");
-		await optPage.fill("#custom_bg_url", "https://images.unsplash.com/photo-1506744038136-46273834b3fb");
-		await optPage.click('input[type="submit"]');
-		await optPage.waitForTimeout(200);
-		assert.strictEqual(
-			await optPage.evaluate(() => document.body.classList.contains("gkfs-has-custom-bg")),
-			true,
-			"Options save should apply gkfs-has-custom-bg"
+		const popupShortcut = (await popupPage.locator("#shortcut-hint").textContent()).trim();
+		assert.ok(popupShortcut.length > 0, "Popup must show live shortcut or 'Not set'");
+		const shortcutTabPromise = context.waitForEvent("page", { timeout: 5000 });
+		await popupPage.click("#btn-shortcuts");
+		const shortcutTab = await shortcutTabPromise;
+		await shortcutTab.waitForTimeout(200);
+		assert.ok(
+			shortcutTab.url().startsWith("chrome://extensions/shortcuts"),
+			`Expected chrome://extensions/shortcuts tab, got ${shortcutTab.url()}`
 		);
-		await optPage.screenshot({ path: path.join(SHOT_DIR, "shot-options.png") });
-		await optPage.click("#custom_bg_clear_btn");
-		await optPage.fill("#note_size", "100");
-		await optPage.click('input[type="submit"]');
-		await optPage.waitForTimeout(200);
-		console.log("  [OK] Options page saves/clears custom background (#48) & tab title option");
+		await shortcutTab.close();
+		await popupPage.screenshot({ path: path.join(SHOT_DIR, "shot-popup.png") });
+		console.log(`  [OK] Popup renders (${popupShortcut}), shortcut button opens chrome://extensions/shortcuts`);
 
-		// 3. Test real content script injection on intercepted https://keep.google.com/#LIST/test123
+		// 2. Open Keep page first so we can verify EVERY Option live on the Keep tab!
 		await context.route("https://keep.google.com/**", async (route) => {
 			await route.fulfill({
 				status: 200,
@@ -171,6 +168,8 @@ async function runMainTests() {
 			const edited = document.querySelector(".IZ65Hb-jfdpUb-fmcmS");
 			const bar = document.querySelector(".gkfs-toolbar");
 			const btnRect = btn ? btn.getBoundingClientRect() : null;
+			const nextSiblingLabel =
+				btn && btn.nextElementSibling ? btn.nextElementSibling.getAttribute("aria-label") : null;
 			return {
 				fullscreen: document.body.classList.contains("gkfs-fullscreen"),
 				hasOpenNote: document.body.classList.contains("gkfs-has-open-note"),
@@ -179,6 +178,7 @@ async function runMainTests() {
 				btnNativeTitle: btn ? btn.getAttribute("title") : null,
 				btnWidth: btnRect ? Math.round(btnRect.width) : 0,
 				btnHeight: btnRect ? Math.round(btnRect.height) : 0,
+				nextSiblingLabel,
 				barTagged: Boolean(bar && bar.classList.contains("NEW-KEEP-BAR-2026")),
 				barPosition: bar ? getComputedStyle(bar).position : null,
 				editedDisplay: edited ? getComputedStyle(edited).display : null,
@@ -191,6 +191,11 @@ async function runMainTests() {
 		assert.strictEqual(state.btnNativeTitle, null, "Native OS title attribute must be absent (#18)");
 		assert.strictEqual(state.btnWidth, 32, "Toggle button must stay 32px wide without Closure classes");
 		assert.strictEqual(state.btnHeight, 32, "Toggle button must stay 32px tall without Closure classes");
+		assert.strictEqual(
+			state.nextSiblingLabel,
+			"More",
+			`Toggle icon must sit immediately before More button, got ${state.nextSiblingLabel}`
+		);
 		assert.strictEqual(state.barTagged, true, "Bottom bar without .IZ65Hb-yePe5c must be tagged .gkfs-toolbar");
 		assert.strictEqual(state.barPosition, "absolute", "Tagged .gkfs-toolbar must pin to bottom in fullscreen");
 		assert.notStrictEqual(state.editedDisplay, "none", "Edited timestamp must be visible (#49)");
@@ -198,7 +203,157 @@ async function runMainTests() {
 		await keepPage.locator(".gkfs-toggle").hover();
 		await keepPage.waitForTimeout(300);
 		await keepPage.screenshot({ path: path.join(SHOT_DIR, "shot-keep-fullscreen.png") });
-		console.log("  [OK] Direct-link modal expands, Material tooltip (#18), Edited date (#49), Tab title");
+		console.log("  [OK] Toggle icon sits right before More, tooltip (#18), Edited date (#49), Tab title");
+
+		// 3. Exhaustively test EVERY Option on Options page -> live Keep tab!
+		const optPage = await context.newPage();
+		optPage.on("pageerror", (e) => consoleErrors.push(`options: ${e.message}`));
+		await optPage.goto(`chrome-extension://${extId}/src/options/index.html`, { waitUntil: "domcontentloaded" });
+		await optPage.waitForTimeout(200);
+
+		assert.strictEqual(await optPage.locator("#note_tab_title").isChecked(), true);
+		const optShortcut = (await optPage.locator("#shortcut_display").textContent()).trim();
+		assert.ok(optShortcut.length > 0, "Options page must display live shortcut or 'Not set'");
+		const optShortcutTabPromise = context.waitForEvent("page", { timeout: 5000 });
+		await optPage.click("#shortcut_configure_btn");
+		const optShortcutTab = await optShortcutTabPromise;
+		await optShortcutTab.waitForTimeout(200);
+		assert.ok(optShortcutTab.url().startsWith("chrome://extensions/shortcuts"));
+		await optShortcutTab.close();
+
+		// Set ALL numeric, checkbox, and custom_bg_url options at once and save
+		await optPage.fill("#note_size", "80");
+		await optPage.fill("#note_padding_horizontal", "12");
+		await optPage.fill("#note_padding_vertical", "6");
+		await optPage.fill("#backdrop_opacity", "40");
+		await optPage.fill("#note_menu_opacity", "25");
+		await optPage.uncheck("#note_tab_title");
+		await optPage.fill("#custom_bg_url", "https://images.unsplash.com/photo-1506744038136-46273834b3fb");
+		assert.ok(
+			(await optPage.locator(".gkfs-options-unsaved-changes").count()) >= 5,
+			"Unsaved inputs should highlight before saving"
+		);
+		await optPage.click('input[type="submit"]');
+		await optPage.waitForTimeout(250);
+		assert.strictEqual(
+			await optPage.locator(".gkfs-options-unsaved-changes").count(),
+			0,
+			"Unsaved highlight must clear on Save"
+		);
+		await optPage.screenshot({ path: path.join(SHOT_DIR, "shot-options.png") });
+
+		// Verify EVERY option took effect live on keepPage!
+		const optApplied = await keepPage.evaluate(() => {
+			const note = document.querySelector(".IZ65Hb-TBnied");
+			const content = document.querySelector(".IZ65Hb-s2gQvd");
+			const backdrop = document.querySelector(".VIpgJd-TUo6Hb-xJ5Hnf.XKSfm-L9AdLc-AHe6Kc");
+			const moreBtn = document.querySelector('[role="button"][aria-label="More"]');
+			const edited = document.querySelector(".IZ65Hb-jfdpUb-fmcmS");
+			const csContent = getComputedStyle(content);
+			return {
+				customSizeClass: document.body.classList.contains("gkfs-fullscreen-custom-size"),
+				customBgClass: document.body.classList.contains("gkfs-has-custom-bg"),
+				noteWidth: Math.round(note.getBoundingClientRect().width),
+				noteHeight: Math.round(note.getBoundingClientRect().height),
+				padLeft: parseFloat(csContent.paddingLeft),
+				padTop: parseFloat(csContent.paddingTop),
+				backdropOpacity: parseFloat(getComputedStyle(backdrop).opacity),
+				backdropImage: getComputedStyle(backdrop).backgroundImage,
+				moreOpacity: parseFloat(getComputedStyle(moreBtn).opacity),
+				editedOpacity: parseFloat(getComputedStyle(edited).opacity),
+				title: document.title,
+			};
+		});
+		assert.strictEqual(optApplied.customSizeClass, true, "note_size=80 must set gkfs-fullscreen-custom-size");
+		assert.ok(optApplied.noteWidth < 1100 && optApplied.noteHeight < 700, `Expected 80% size, got ${optApplied.noteWidth}x${optApplied.noteHeight}`);
+		assert.ok(optApplied.padLeft > 80, `Expected horizontal padding >80px, got ${optApplied.padLeft}`);
+		assert.ok(optApplied.padTop > 30, `Expected vertical padding >30px, got ${optApplied.padTop}`);
+		assert.ok(Math.abs(optApplied.backdropOpacity - 0.4) < 0.02, `Expected backdrop opacity 0.4, got ${optApplied.backdropOpacity}`);
+		assert.ok(optApplied.backdropImage.includes("unsplash.com"), "Custom HTTPS backdrop image must apply on Keep tab");
+		assert.ok(Math.abs(optApplied.moreOpacity - 0.25) < 0.02, `Expected button opacity 0.25, got ${optApplied.moreOpacity}`);
+		assert.ok(Math.abs(optApplied.editedOpacity - 0.25) < 0.02, `Expected edited date opacity 0.25, got ${optApplied.editedOpacity}`);
+		assert.strictEqual(optApplied.title, "Google Keep", "Unchecking note_tab_title must restore 'Google Keep' title");
+
+		// Hovering a toolbar button must restore opacity to 1
+		await keepPage.locator('[role="button"][aria-label="More"]').hover();
+		await keepPage.waitForTimeout(100);
+		const hoverOpacity = await keepPage.evaluate(() =>
+			parseFloat(getComputedStyle(document.querySelector('[role="button"][aria-label="More"]')).opacity)
+		);
+		assert.ok(Math.abs(hoverOpacity - 1) < 0.02, `Expected button hover opacity 1, got ${hoverOpacity}`);
+		console.log("  [OK] ALL 7 Options verified live on Keep tab (size, H/V pad, backdrop, button opacity+hover, tab title, URL bg)");
+
+		// Verify local image upload (#48) + Clear preserves all other options!
+		const tmpPng = path.join(os.tmpdir(), "gkfs-test-bg.png");
+		const png1x1 = Buffer.from(
+			"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+			"base64"
+		);
+		fs.writeFileSync(tmpPng, png1x1);
+		await optPage.setInputFiles("#custom_bg_file", tmpPng);
+		await optPage.waitForTimeout(350);
+		fs.rmSync(tmpPng, { force: true });
+
+		const uploadedBg = await keepPage.evaluate(() => ({
+			hasBg: document.body.classList.contains("gkfs-has-custom-bg"),
+			img: getComputedStyle(document.querySelector(".VIpgJd-TUo6Hb-xJ5Hnf.XKSfm-L9AdLc-AHe6Kc")).backgroundImage,
+		}));
+		assert.strictEqual(uploadedBg.hasBg, true, "Local PNG upload must apply gkfs-has-custom-bg on Keep tab");
+		assert.ok(uploadedBg.img.includes("data:image/jpeg;base64,"), "Local upload must compress and apply data:image");
+
+		// Click Clear and verify ONLY bg clears while note_size=80 stays intact!
+		await optPage.click("#custom_bg_clear_btn");
+		await optPage.waitForTimeout(250);
+		const afterClear = await keepPage.evaluate(() => ({
+			hasBg: document.body.classList.contains("gkfs-has-custom-bg"),
+			customSize: document.body.classList.contains("gkfs-fullscreen-custom-size"),
+		}));
+		assert.strictEqual(afterClear.hasBg, false, "Clear must remove custom background");
+		assert.strictEqual(afterClear.customSize, true, "Clear must NOT wipe out other saved options");
+
+		// Click Reset to Defaults and verify every option restores cleanly
+		await optPage.click('input[type="reset"]');
+		await optPage.waitForTimeout(300);
+		const afterReset = await keepPage.evaluate(() => ({
+			customSize: document.body.classList.contains("gkfs-fullscreen-custom-size"),
+			hasBg: document.body.classList.contains("gkfs-has-custom-bg"),
+			title: document.title,
+			backdropOpacity: parseFloat(
+				getComputedStyle(document.querySelector(".VIpgJd-TUo6Hb-xJ5Hnf.XKSfm-L9AdLc-AHe6Kc")).opacity
+			),
+		}));
+		assert.strictEqual(afterReset.customSize, false, "Reset must restore note_size=100");
+		assert.strictEqual(afterReset.hasBg, false, "Reset must clear custom bg");
+		assert.strictEqual(afterReset.title, "Grocery List - Google Keep", "Reset must restore note_tab_title=true");
+		assert.ok(Math.abs(afterReset.backdropOpacity - 0.75) < 0.02, `Reset must restore backdrop_opacity=0.75, got ${afterReset.backdropOpacity}`);
+		console.log("  [OK] Local PNG upload, Clear (preserving other options), and Reset to Defaults verified");
+
+		// Verify service worker keyboard shortcut command handler toggles fullscreen live
+		await sw.evaluate(async () => {
+			const tabs = await chrome.tabs.query({ url: "https://keep.google.com/*" });
+			for (const t of tabs) {
+				await chrome.tabs.sendMessage(t.id, { command: "toggle-fullscreen" });
+			}
+		});
+		await keepPage.waitForTimeout(200);
+		assert.strictEqual(
+			await keepPage.evaluate(() => document.body.classList.contains("gkfs-fullscreen")),
+			false,
+			"toggle-fullscreen command must turn fullscreen off"
+		);
+		await sw.evaluate(async () => {
+			const tabs = await chrome.tabs.query({ url: "https://keep.google.com/*" });
+			for (const t of tabs) {
+				await chrome.tabs.sendMessage(t.id, { command: "toggle-fullscreen" });
+			}
+		});
+		await keepPage.waitForTimeout(200);
+		assert.strictEqual(
+			await keepPage.evaluate(() => document.body.classList.contains("gkfs-fullscreen")),
+			true,
+			"Second toggle-fullscreen command must restore fullscreen"
+		);
+		console.log("  [OK] Keyboard shortcut command handler verified end-to-end");
 
 		// Verify full-height click below note focuses editor (#50)
 		const box = await keepPage.locator(".IZ65Hb-s2gQvd").boundingBox();
@@ -229,6 +384,7 @@ async function runMainTests() {
 		console.log("  [OK] Live Popup <-> Keep tab storage sync verified");
 
 		// Verify closing note restores "Google Keep" tab title
+		await keepPage.bringToFront();
 		await keepPage.evaluate(() => {
 			document.querySelector(".IZ65Hb-n0tgWb").classList.remove("IZ65Hb-QQhtn");
 		});

@@ -32,8 +32,20 @@
 	"statusOff": {
 		"message": "Off"
 	},
-	"popupHintBefore": {
-		"message": "Open any note at keep.google.com to edit full-screen. Toggle anytime with the expand icon on a note or"
+	"popupHint": {
+		"message": "Open any note at keep.google.com to edit full-screen, or use the expand icon on a note toolbar."
+	},
+	"popupShortcutLabel": {
+		"message": "Shortcut:"
+	},
+	"shortcutNotSet": {
+		"message": "Not set"
+	},
+	"popupShortcutSet": {
+		"message": "Set shortcut"
+	},
+	"popupShortcutChange": {
+		"message": "Change"
 	},
 	"popupOpenKeep": {
 		"message": "Open Google Keep"
@@ -85,6 +97,15 @@
 	},
 	"optCustomBgHint": {
 		"message": "Shown behind the note when Size is below 100%. Paste an HTTPS image URL or upload a local image."
+	},
+	"optShortcut": {
+		"message": "Keyboard Shortcut"
+	},
+	"optShortcutConfigure": {
+		"message": "Set / Change Shortcut"
+	},
+	"optShortcutHint": {
+		"message": "Opens chrome://extensions/shortcuts so you can set or change the shortcut (browsers require changing extension shortcuts there)."
 	},
 	"btnSavePreview": {
 		"message": "Save & Preview"

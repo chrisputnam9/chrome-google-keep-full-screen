@@ -2,7 +2,7 @@
 
 [![Google Keep Full Screen Demo Screen Recording](https://raw.githubusercontent.com/chrisputnam9/chrome-google-keep-full-screen/master/publish/images/demo_thumbnail_with_button.png)](https://www.youtube.com/watch?v=xyapRE7d3lw)
 
-## Latest Version: 1.5.0
+## Latest Version: 1.5.1
 
 - Allows Google Keep editing to use the full browser window.
 - Allows toggling full screen on and off by clicking on an icon added on the notes.
@@ -10,7 +10,8 @@
 - Supports Dark Mode
 - Works with non-English language settings
 - Options page to customize behavior (width, padding, background)
-- Customizable keyboard shortcut (Ctrl+Shift+F or Cmd+Shift+F by default) to toggle full screen on and off
+- Customizable keyboard shortcut with live status & one-click link to browser shortcuts in both Popup and Options
+- 🆕 Resilient note toolbar & title detection for updated Google Keep DOM
 - 🆕 Toolbar icon popup to toggle full-screen editing, jump to `keep.google.com`, and open Options / Help
 - 🆕 Option to show the open note's title in the browser tab title
 - 🆕 Optional custom background image (HTTPS URL or local upload) behind the note in Options

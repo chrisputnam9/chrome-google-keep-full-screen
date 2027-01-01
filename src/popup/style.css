@@ -184,6 +184,41 @@ body {
 	color: var(--text-muted);
 }
 
+.shortcut-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid var(--border);
+	font-size: 11.5px;
+}
+
+.shortcut-label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-muted);
+}
+
+.shortcut-link {
+	background: none;
+	border: none;
+	padding: 2px 4px;
+	margin: 0;
+	font: inherit;
+	font-size: 11.5px;
+	font-weight: 500;
+	color: var(--switch-on);
+	cursor: pointer;
+	text-decoration: none;
+}
+
+.shortcut-link:hover {
+	text-decoration: underline;
+}
+
 kbd {
 	display: inline-block;
 	padding: 1px 5px;
@@ -193,6 +228,12 @@ kbd {
 	border: 1px solid var(--border);
 	border-radius: 4px;
 	color: var(--text);
+}
+
+kbd.shortcut-unset {
+	font-family: inherit;
+	font-style: italic;
+	color: var(--text-muted);
 }
 
 .btn-primary {

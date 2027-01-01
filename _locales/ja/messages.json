@@ -97,5 +97,29 @@
 	},
 	"linkExtInfoHelp": {
 		"message": "拡張機能の情報とヘルプ"
+	},
+	"popupHint": {
+		"message": "keep.google.com でメモを開くと全画面になります。メモのツールバーアイコンからも切り替えられます。"
+	},
+	"popupShortcutLabel": {
+		"message": "ショートカット:"
+	},
+	"shortcutNotSet": {
+		"message": "未設定"
+	},
+	"popupShortcutSet": {
+		"message": "設定する"
+	},
+	"popupShortcutChange": {
+		"message": "変更"
+	},
+	"optShortcut": {
+		"message": "キーボード ショートカット"
+	},
+	"optShortcutConfigure": {
+		"message": "ショートカットを設定 / 変更"
+	},
+	"optShortcutHint": {
+		"message": "chrome://extensions/shortcuts を開いてショートカットを設定・変更できます。"
 	}
 }

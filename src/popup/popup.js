@@ -4,14 +4,20 @@ const popup = {
 	elToggle: null,
 	elStatus: null,
 	elShortcut: null,
+	elBtnShortcuts: null,
 
 	init: function () {
 		popup.elToggle = document.getElementById("toggle-fullscreen");
 		popup.elStatus = document.getElementById("toggle-status");
 		popup.elShortcut = document.getElementById("shortcut-hint");
+		popup.elBtnShortcuts = document.getElementById("btn-shortcuts");
 
-		if (navigator.platform && /Mac/i.test(navigator.platform)) {
-			popup.elShortcut.textContent = "Cmd+Shift+F";
+		popup.loadShortcut();
+
+		if (popup.elBtnShortcuts) {
+			popup.elBtnShortcuts.addEventListener("click", function () {
+				popup.openShortcutsPage();
+			});
 		}
 
 		// Load current fullscreen state (default true, matching content script)
@@ -68,6 +74,53 @@ const popup = {
 		if (elOptions) {
 			elOptions.addEventListener("click", function () {
 				chrome.runtime.openOptionsPage();
+			});
+		}
+	},
+
+	loadShortcut: function () {
+		if (!chrome.commands || typeof chrome.commands.getAll !== "function") {
+			return;
+		}
+		chrome.commands.getAll(function (commands) {
+			const cmd = (commands || []).find(
+				(item) => item && item.name === "toggle-fullscreen"
+			);
+			const shortcut = cmd && cmd.shortcut ? cmd.shortcut.trim() : "";
+			const notSetLabel =
+				typeof gkfsMsg === "function"
+					? gkfsMsg("shortcutNotSet", "Not set")
+					: "Not set";
+			const setLabel =
+				typeof gkfsMsg === "function"
+					? gkfsMsg("popupShortcutSet", "Set shortcut")
+					: "Set shortcut";
+			const changeLabel =
+				typeof gkfsMsg === "function"
+					? gkfsMsg("popupShortcutChange", "Change")
+					: "Change";
+
+			if (popup.elShortcut) {
+				popup.elShortcut.textContent = shortcut || notSetLabel;
+				popup.elShortcut.classList.toggle("shortcut-unset", !shortcut);
+			}
+			if (popup.elBtnShortcuts) {
+				popup.elBtnShortcuts.textContent = shortcut ? changeLabel : setLabel;
+			}
+		});
+	},
+
+	openShortcutsPage: function () {
+		const isEdge = /Edg\//i.test(navigator.userAgent || "");
+		const isFirefox = /Firefox\//i.test(navigator.userAgent || "");
+		const url = isFirefox
+			? "about:addons"
+			: isEdge
+				? "edge://extensions/shortcuts"
+				: "chrome://extensions/shortcuts";
+		if (chrome.tabs && typeof chrome.tabs.create === "function") {
+			chrome.tabs.create({ url: url }, function () {
+				void chrome.runtime.lastError;
 			});
 		}
 	},

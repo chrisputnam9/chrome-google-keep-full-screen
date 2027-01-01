@@ -16,6 +16,7 @@ const optionsHandler = {
 		self.body = document.querySelector("body");
 
 		self.initForm();
+		self.initShortcutControl();
 
 		/* Listen for changes to options (sync & local for uploaded backdrop image) */
 		chrome.storage.onChanged.addListener(function (changes, area) {
@@ -136,6 +137,57 @@ const optionsHandler = {
 			img.src = reader.result;
 		};
 		reader.readAsDataURL(file);
+	},
+
+	/**
+	 * Display current browser keyboard shortcut and open browser shortcuts page on click
+	 */
+	initShortcutControl: function () {
+		const elDisplay = document.getElementById("shortcut_display");
+		const elBtn = document.getElementById("shortcut_configure_btn");
+		if (!elDisplay && !elBtn) {
+			return;
+		}
+
+		const refresh = function () {
+			if (!chrome.commands || typeof chrome.commands.getAll !== "function") {
+				return;
+			}
+			chrome.commands.getAll(function (commands) {
+				const cmd = (commands || []).find(
+					(item) => item && item.name === "toggle-fullscreen"
+				);
+				const shortcut = cmd && cmd.shortcut ? cmd.shortcut.trim() : "";
+				const notSetLabel =
+					typeof gkfsMsg === "function"
+						? gkfsMsg("shortcutNotSet", "Not set")
+						: "Not set";
+				if (elDisplay) {
+					elDisplay.textContent = shortcut || notSetLabel;
+					elDisplay.classList.toggle("shortcut-unset", !shortcut);
+				}
+			});
+		};
+
+		refresh();
+		window.addEventListener("focus", refresh);
+
+		if (elBtn) {
+			elBtn.addEventListener("click", function () {
+				const isEdge = /Edg\//i.test(navigator.userAgent || "");
+				const isFirefox = /Firefox\//i.test(navigator.userAgent || "");
+				const url = isFirefox
+					? "about:addons"
+					: isEdge
+						? "edge://extensions/shortcuts"
+						: "chrome://extensions/shortcuts";
+				if (chrome.tabs && typeof chrome.tabs.create === "function") {
+					chrome.tabs.create({ url: url }, function () {
+						void chrome.runtime.lastError;
+					});
+				}
+			});
+		}
 	},
 
 	/**

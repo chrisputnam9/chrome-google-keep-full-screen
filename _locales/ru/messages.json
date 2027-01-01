@@ -97,5 +97,29 @@
 	},
 	"linkExtInfoHelp": {
 		"message": "Информация и справка"
+	},
+	"popupHint": {
+		"message": "Откройте любую заметку на keep.google.com для полноэкранного режима или нажмите значок на панели заметки."
+	},
+	"popupShortcutLabel": {
+		"message": "Клавиши:"
+	},
+	"shortcutNotSet": {
+		"message": "Не задано"
+	},
+	"popupShortcutSet": {
+		"message": "Настроить"
+	},
+	"popupShortcutChange": {
+		"message": "Изменить"
+	},
+	"optShortcut": {
+		"message": "Сочетание клавиш"
+	},
+	"optShortcutConfigure": {
+		"message": "Настроить / изменить сочетание"
+	},
+	"optShortcutHint": {
+		"message": "Открывает chrome://extensions/shortcuts для настройки сочетания клавиш."
 	}
 }

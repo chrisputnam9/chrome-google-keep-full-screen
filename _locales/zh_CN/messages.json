@@ -97,5 +97,29 @@
 	},
 	"linkExtInfoHelp": {
 		"message": "扩展信息与帮助"
+	},
+	"popupHint": {
+		"message": "在 keep.google.com 打开任意记事即可全屏编辑，也可通过记事工具栏图标切换。"
+	},
+	"popupShortcutLabel": {
+		"message": "快捷键："
+	},
+	"shortcutNotSet": {
+		"message": "未设置"
+	},
+	"popupShortcutSet": {
+		"message": "设置快捷键"
+	},
+	"popupShortcutChange": {
+		"message": "修改"
+	},
+	"optShortcut": {
+		"message": "键盘快捷键"
+	},
+	"optShortcutConfigure": {
+		"message": "设置 / 修改快捷键"
+	},
+	"optShortcutHint": {
+		"message": "打开 chrome://extensions/shortcuts 以设置或修改快捷键。"
 	}
 }

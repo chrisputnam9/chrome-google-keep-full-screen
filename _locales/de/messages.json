@@ -97,5 +97,29 @@
 	},
 	"linkExtInfoHelp": {
 		"message": "Erweiterungs-Infos & Hilfe"
+	},
+	"popupHint": {
+		"message": "Öffnen Sie eine Notiz auf keep.google.com für Vollbild oder nutzen Sie das Vollbild-Symbol in der Notiz-Symbolleiste."
+	},
+	"popupShortcutLabel": {
+		"message": "Tastenkürzel:"
+	},
+	"shortcutNotSet": {
+		"message": "Nicht festgelegt"
+	},
+	"popupShortcutSet": {
+		"message": "Festlegen"
+	},
+	"popupShortcutChange": {
+		"message": "Ändern"
+	},
+	"optShortcut": {
+		"message": "Tastenkürzel"
+	},
+	"optShortcutConfigure": {
+		"message": "Tastenkürzel festlegen / ändern"
+	},
+	"optShortcutHint": {
+		"message": "Öffnet chrome://extensions/shortcuts zum Festlegen oder Ändern des Tastenkürzels."
 	}
 }

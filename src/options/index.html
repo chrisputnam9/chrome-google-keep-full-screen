@@ -8,7 +8,7 @@
 		<!-- Share stylesheet with fullscreen to see impact -->
 		<link rel="stylesheet" href="/src/content/styles.css" />
 	</head>
-	<body class="gkfs-fullscreen gkfs-darkmode gkfs-has-open-note">
+	<body class="gkfs-fullscreen gkfs-has-open-note">
 		<!-- Container to replicate styling -->
 		<div class="IZ65Hb-n0tgWb IZ65Hb-QQhtn">
 			<!-- Option container - styled as note -->
@@ -197,6 +197,27 @@ Be sure you know roughly where to hover over buttons before hiding too thoroughl
 									</span>
 									<small class="option-hint" id="custom_bg_status" data-i18n="optCustomBgHint">
 										Shown behind the note when Size is below 100%. Paste an HTTPS image URL or upload a local image.
+									</small>
+								</p>
+
+								<p class="shortcut-option">
+									<label
+										class="info"
+										for="shortcut_configure_btn"
+										title="Keyboard shortcut to toggle full-screen editing. Managed in Chrome's Extensions Shortcuts page."
+										>&#x2328; <span data-i18n="optShortcut">Keyboard Shortcut</span></label
+									>
+									<span class="shortcut-controls">
+										<kbd id="shortcut_display" class="shortcut-badge">Not set</kbd>
+										<input
+											type="button"
+											id="shortcut_configure_btn"
+											value="Set / Change Shortcut"
+											data-i18n-value="optShortcutConfigure"
+										/>
+									</span>
+									<small class="option-hint" data-i18n="optShortcutHint">
+										Opens chrome://extensions/shortcuts so you can set or change the shortcut (browsers require changing extension shortcuts there).
 									</small>
 								</p>
 

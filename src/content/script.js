@@ -182,15 +182,17 @@ const main = {
 		}
 	},
 
-	/** Debounce DOM mutation checks into a single animation frame **/
+	/** Debounce DOM mutation checks into a single frame (falls back to setTimeout in background tabs) **/
 	scheduleNoteCheck: function () {
 		if (main.pendingCheckRaf) {
 			return;
 		}
-		const schedule =
-			typeof window.requestAnimationFrame === "function"
-				? window.requestAnimationFrame.bind(window)
-				: (fn) => window.setTimeout(fn, 16);
+		const useRaf =
+			typeof window.requestAnimationFrame === "function" &&
+			document.visibilityState === "visible";
+		const schedule = useRaf
+			? window.requestAnimationFrame.bind(window)
+			: (fn) => window.setTimeout(fn, 16);
 		main.pendingCheckRaf = schedule(function () {
 			main.pendingCheckRaf = null;
 			main.initNoteObservers();
@@ -436,42 +438,60 @@ const Note = function (el, elContainer) {
 	inst.elContainer = elContainer;
 	inst.elBtnToggle = null;
 
-	inst.find_more_button = function (elToolbar) {
-		if (!elToolbar) {
+	inst.find_more_button = function (elRoot) {
+		if (!elRoot) {
 			return null;
 		}
 		const selectors = [
 			".Q0hgme-LgbsSe.Q0hgme-Bz112c-LgbsSe.xl07Ob.INgbqf-LgbsSe.VIpgJd-LgbsSe",
 			'.xl07Ob[role="button"]',
-			'[role="button"][aria-haspopup="true"]',
 			'[role="button"][aria-label="More"]',
 		];
 		for (const sel of selectors) {
-			const match = elToolbar.querySelector(sel);
+			const match = elRoot.querySelector(sel);
 			if (match) {
 				return match;
 			}
+		}
+		// Non-English Keep UIs localize aria-label="More"; the More menu is the rightmost
+		// popup button inside the note toolbar.
+		const scope = elRoot.querySelector('[role="toolbar"]') || elRoot;
+		const popups = scope.querySelectorAll('[role="button"][aria-haspopup="true"]');
+		if (popups && popups.length) {
+			return popups[popups.length - 1];
 		}
 		return null;
 	};
 
 	inst.find_toolbar_bar = function () {
-		const legacy = inst.el.querySelector(main.SELECTOR_OPEN_NOTE_TOOLBAR);
-		if (legacy) {
-			legacy.classList.add("gkfs-toolbar");
-			return legacy;
+		const roots = [inst.el, inst.elContainer].filter(Boolean);
+		for (const root of roots) {
+			const legacy = root.querySelector(main.SELECTOR_OPEN_NOTE_TOOLBAR);
+			if (legacy) {
+				legacy.classList.add("gkfs-toolbar");
+				return legacy;
+			}
 		}
 
-		const roleToolbar = inst.el.querySelector('[role="toolbar"]');
-		const moreBtn = inst.find_more_button(inst.el);
-		const seed = roleToolbar || (moreBtn && moreBtn.parentElement);
+		let seed = null;
+		let hostRoot = inst.el;
+		for (const root of roots) {
+			const roleToolbar = root.querySelector('[role="toolbar"]');
+			const moreBtn = inst.find_more_button(root);
+			const candidate = roleToolbar || (moreBtn && moreBtn.parentElement);
+			if (candidate) {
+				seed = candidate;
+				hostRoot = root;
+				break;
+			}
+		}
 		if (!seed) {
 			return null;
 		}
 
 		// Walk up to the direct child of .IZ65Hb-TBnied (the full bottom bar row)
 		let bar = seed;
-		while (bar.parentElement && bar.parentElement !== inst.el) {
+		while (bar.parentElement && bar.parentElement !== hostRoot) {
 			const parent = bar.parentElement;
 			if (parent.matches && parent.matches(main.SELECTOR_NOTE_CONTENT)) {
 				break;

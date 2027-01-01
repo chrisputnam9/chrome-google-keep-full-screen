@@ -36,10 +36,24 @@
 					/>
 					<span class="toggle-switch" aria-hidden="true"></span>
 				</label>
-				<p class="hint">
-					<span data-i18n="popupHintBefore">Open any note at keep.google.com to edit full-screen. Toggle anytime with the expand icon on a note or</span>
-					<kbd id="shortcut-hint">Ctrl+Shift+F</kbd>.
+				<p class="hint" data-i18n="popupHint">
+					Open any note at keep.google.com to edit full-screen, or use the expand icon on a note toolbar.
 				</p>
+				<div class="shortcut-row" id="shortcut-row">
+					<span class="shortcut-label">
+						<span data-i18n="popupShortcutLabel">Shortcut:</span>
+						<kbd id="shortcut-hint">Not set</kbd>
+					</span>
+					<button
+						type="button"
+						id="btn-shortcuts"
+						class="shortcut-link"
+						title="chrome://extensions/shortcuts"
+						data-i18n="popupShortcutSet"
+					>
+						Set shortcut
+					</button>
+				</div>
 			</section>
 
 			<section class="popup-section">
