@@ -1,0 +1,59 @@
+name: Weekly Health & Smoke Monitor
+
+on:
+  schedule:
+    # Mondays at 13:00 UTC (08:00 EST / 09:00 EDT)
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run build validation and smoke tests
+        id: checks
+        continue-on-error: true
+        run: |
+          set -e
+          find src -name '*.js' -print0 | xargs -0 -n1 node --check
+          python3 publish/build.py --verify-only
+          node publish/smoke_test.js
+
+      - name: Check live store listings
+        id: stores
+        continue-on-error: true
+        run: |
+          python3 publish/check_stores.py
+
+      - name: Report failure via GitHub Issue
+        if: steps.checks.outcome == 'failure' || steps.stores.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITLE="[Monitor] Automated extension health check failed"
+          BODY="Scheduled health check failed on ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          - Build & smoke tests: ${{ steps.checks.outcome }}
+          - Store listing checks: ${{ steps.stores.outcome }}"
+
+          EXISTING="$(gh issue list --state open --search "\"${TITLE}\" in:title" --json number --jq '.[0].number')"
+          if [[ -n "${EXISTING}" ]]; then
+            gh issue comment "${EXISTING}" --body "${BODY}"
+          else
+            gh issue create --title "${TITLE}" --body "${BODY}"
+          fi
+          exit 1

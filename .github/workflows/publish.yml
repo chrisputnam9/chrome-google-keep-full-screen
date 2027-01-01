@@ -1,0 +1,115 @@
+name: Publish Extension
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Chrome Web Store action"
+        type: choice
+        required: true
+        default: draft
+        options:
+          - draft
+          - publish
+          - beta
+          - check-only
+          - package-only
+      create_github_release:
+        description: "Create a GitHub Release with Chrome/Edge/Firefox zips"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Syntax-check JavaScript
+        run: |
+          find src -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Validate and package all browser zips
+        id: build
+        run: |
+          EXPECT_FLAG=""
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            EXPECT_FLAG="--expect-version ${GITHUB_REF_NAME}"
+          fi
+          python3 publish/build.py --out-dir dist ${EXPECT_FLAG}
+          VERSION="$(python3 -c 'import json; print(json.load(open("publish/manifest-chrome.json"))["version"])')"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "chrome_zip=dist/chrome-google-keep-full-screen-${VERSION}-chrome.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-packages-v${{ steps.build.outputs.version }}
+          path: dist/*.zip
+          retention-days: 90
+
+      - name: Create GitHub Release
+        if: github.ref_type == 'tag' || inputs.create_github_release == true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ steps.build.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber
+          else
+            gh release create "$TAG" dist/*.zip \
+              --title "Google Keep - Full Screen Edit ${TAG}" \
+              --generate-notes
+          fi
+
+      - name: Authenticate to Google Cloud (OIDC Service Account)
+        id: gcp-auth
+        if: github.ref_type == 'tag' || inputs.target != 'package-only'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER || 'projects/961198167511/locations/global/workloadIdentityPools/github-actions/providers/github' }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT || 'cws-publisher@putnam-chrome-extensions.iam.gserviceaccount.com' }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+
+      - name: Publish to Chrome Web Store (API v2)
+        if: github.ref_type == 'tag' || inputs.target != 'package-only'
+        env:
+          CHROME_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
+          CHROME_BETA_EXTENSION_ID: ${{ vars.CHROME_BETA_EXTENSION_ID }}
+        run: |
+          TARGET="${{ inputs.target }}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TARGET="publish"
+          fi
+
+          if [[ "${TARGET}" == "check-only" ]]; then
+            python3 publish/publish_cws.py --check-only
+            exit 0
+          fi
+
+          ARGS=(--zip "${{ steps.build.outputs.chrome_zip }}")
+          if [[ "${TARGET}" == "publish" ]]; then
+            ARGS+=(--publish)
+          elif [[ "${TARGET}" == "beta" ]]; then
+            ARGS+=(--beta --publish)
+          fi
+
+          python3 publish/publish_cws.py "${ARGS[@]}"
