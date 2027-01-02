@@ -40,13 +40,13 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -75,7 +75,7 @@ jobs:
           echo "firefox_zip=dist/chrome-google-keep-full-screen-${VERSION}-firefox${ZIP_SUFFIX}.zip" >> "$GITHUB_OUTPUT"
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: extension-packages-v${{ steps.build.outputs.version }}
           path: dist/*.zip
@@ -98,7 +98,7 @@ jobs:
       - name: Authenticate to Google Cloud (OIDC Service Account)
         id: gcp-auth
         if: github.ref_type == 'tag' || (inputs.target != 'package-only' && (inputs.stores == 'all' || inputs.stores == 'chrome'))
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER || 'projects/961198167511/locations/global/workloadIdentityPools/github-actions/providers/github' }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT || 'cws-publisher@putnam-chrome-extensions.iam.gserviceaccount.com' }}
